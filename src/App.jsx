@@ -1,15 +1,24 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar.jsx";
+import Layout from "./components/Layout.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import MenuPage from "./pages/MenuPage.jsx";
+import PesananPage from "./pages/PesananPage.jsx";
+import ReservasiPage from "./pages/ReservasiPage.jsx";
+import GaleriPage from "./pages/GaleriPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
       <Routes>
-        <Route path="/" element={<HomePage />}></Route>
-        <Route path="*" element={<NotFoundPage />}></Route>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage />}></Route>
+          <Route path="/menu" element={<MenuPage />}></Route>
+          <Route path="/pesanan" element={<PesananPage />}></Route>
+          <Route path="/reservasi" element={<ReservasiPage />}></Route>
+          <Route path="/galeri" element={<GaleriPage />}></Route>
+          <Route path="*" element={<NotFoundPage />}></Route>
+        </Route>
       </Routes>
     </BrowserRouter>
   );
