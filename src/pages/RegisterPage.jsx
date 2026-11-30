@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { useAuth } from "../context/AuthContext";
 
 function RegisterPage() {
-  const navigate = useNavigate();
+  const { user, loading: memuat } = useAuth();
   const [form, setForm] = useState({
     nama: "",
     email: "",
@@ -13,6 +14,10 @@ function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
+
+  if (!memuat && user) {
+    return <Navigate to="/" replace />;
+  }
 
   function ubah(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -25,6 +30,12 @@ function RegisterPage() {
     if (form.password.length < 6) err.password = "Password minimal 6 karakter.";
     if (form.konfirmasi !== form.password) err.konfirmasi = "Konfirmasi password tidak sama.";
     return err;
+  }
+
+  function terjemahkan(msg) {
+    if (msg.toLowerCase().includes("already registered")) return "Email sudah terdaftar.";
+    if (msg.toLowerCase().includes("rate limit")) return "Terlalu banyak percobaan, coba lagi nanti.";
+    return "Pendaftaran gagal. Coba lagi.";
   }
 
   async function kirim(e) {
@@ -43,10 +54,8 @@ function RegisterPage() {
     setLoading(false);
 
     if (error) {
-      setPesan(error.message);
-      return;
+      setPesan(terjemahkan(error.message));
     }
-    navigate("/");
   }
 
   const input = "w-full rounded-lg border border-gray-300 px-3 py-2";

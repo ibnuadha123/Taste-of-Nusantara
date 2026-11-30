@@ -67,8 +67,14 @@ function Navbar() {
           {!loading &&
             (user ? (
               <>
-                <li className="text-nusa-emas">
-                  Halo, {profile?.nama || user.email}
+                <li>
+                  <NavLink
+                    to="/profil"
+                    onClick={() => setMenuTerbuka(false)}
+                    className="text-nusa-emas hover:underline"
+                  >
+                    Halo, {profile?.nama || user.email}
+                  </NavLink>
                 </li>
                 <li>
                   <button
