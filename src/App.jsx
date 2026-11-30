@@ -5,6 +5,8 @@ import MenuPage from "./pages/MenuPage.jsx";
 import PesananPage from "./pages/PesananPage.jsx";
 import ReservasiPage from "./pages/ReservasiPage.jsx";
 import GaleriPage from "./pages/GaleriPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 function App() {
@@ -17,6 +19,8 @@ function App() {
           <Route path="/pesanan" element={<PesananPage />}></Route>
           <Route path="/reservasi" element={<ReservasiPage />}></Route>
           <Route path="/galeri" element={<GaleriPage />}></Route>
+          <Route path="/register" element={<RegisterPage />}></Route>
+          <Route path="/login" element={<LoginPage />}></Route>
           <Route path="*" element={<NotFoundPage />}></Route>
         </Route>
       </Routes>
