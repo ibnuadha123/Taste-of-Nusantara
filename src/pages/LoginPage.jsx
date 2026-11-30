@@ -1,13 +1,21 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { useAuth } from "../context/AuthContext";
 
 function LoginPage() {
-  const navigate = useNavigate();
+  const { user, loading: memuat } = useAuth();
+  const location = useLocation();
+  const dari = location.state?.dari || "/";
+
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
+
+  if (!memuat && user) {
+    return <Navigate to={dari} replace />;
+  }
 
   function ubah(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -36,9 +44,7 @@ function LoginPage() {
 
     if (error) {
       setPesan("Email atau password salah.");
-      return;
     }
-    navigate("/");
   }
 
   const input = "w-full rounded-lg border border-gray-300 px-3 py-2";

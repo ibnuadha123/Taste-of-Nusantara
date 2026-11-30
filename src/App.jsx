@@ -9,6 +9,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import ProfilPage from "./pages/ProfilPage.jsx";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/pesanan" element={<PesananPage />}></Route>
             <Route path="/reservasi" element={<ReservasiPage />}></Route>
+            <Route path="/profil" element={<ProfilPage />}></Route>
           </Route>
 
           <Route path="*" element={<NotFoundPage />}></Route>

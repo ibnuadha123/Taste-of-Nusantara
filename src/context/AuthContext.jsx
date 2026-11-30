@@ -44,6 +44,7 @@ export function AuthProvider({ children }) {
     isAdmin: profile?.role === "admin",
     loading,
     signOut: () => supabase.auth.signOut(),
+    refreshProfile: () => muatProfil(session?.user),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
