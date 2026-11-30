@@ -8,6 +8,7 @@ import GaleriPage from "./pages/GaleriPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 function App() {
   return (
@@ -16,11 +17,15 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/menu" element={<MenuPage />}></Route>
-          <Route path="/pesanan" element={<PesananPage />}></Route>
-          <Route path="/reservasi" element={<ReservasiPage />}></Route>
           <Route path="/galeri" element={<GaleriPage />}></Route>
           <Route path="/register" element={<RegisterPage />}></Route>
           <Route path="/login" element={<LoginPage />}></Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/pesanan" element={<PesananPage />}></Route>
+            <Route path="/reservasi" element={<ReservasiPage />}></Route>
+          </Route>
+
           <Route path="*" element={<NotFoundPage />}></Route>
         </Route>
       </Routes>
