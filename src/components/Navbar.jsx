@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const daftarLink = [
   { nama: "Beranda", path: "/" },
@@ -11,6 +12,17 @@ const daftarLink = [
 
 function Navbar() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const { user, profile, loading, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function keluar() {
+    await signOut();
+    setMenuTerbuka(false);
+    navigate("/");
+  }
+
+  const kelasLink = ({ isActive }) =>
+    `font-medium hover:text-nusa-emas ${isActive ? "text-nusa-emas" : ""}`;
 
   return (
     <header className="sticky top-0 z-50 bg-nusa-cokelat text-nusa-krem shadow-md">
@@ -36,7 +48,7 @@ function Navbar() {
         </button>
 
         <ul
-          className={`absolute left-0 top-full w-full flex-col gap-4 bg-nusa-cokelat px-4 py-4 md:static md:flex md:w-auto md:flex-row md:gap-8 md:p-0 ${
+          className={`absolute left-0 top-full w-full flex-col gap-4 bg-nusa-cokelat px-4 py-4 md:static md:flex md:w-auto md:flex-row md:items-center md:gap-8 md:p-0 ${
             menuTerbuka ? "flex" : "hidden"
           }`}
         >
@@ -45,16 +57,51 @@ function Navbar() {
               <NavLink
                 to={link.path}
                 onClick={() => setMenuTerbuka(false)}
-                className={({ isActive }) =>
-                  `font-medium hover:text-nusa-emas ${
-                    isActive ? "text-nusa-emas" : ""
-                  }`
-                }
+                className={kelasLink}
               >
                 {link.nama}
               </NavLink>
             </li>
           ))}
+
+          {!loading &&
+            (user ? (
+              <>
+                <li className="text-nusa-emas">
+                  Halo, {profile?.nama || user.email}
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={keluar}
+                    className="rounded border border-nusa-emas px-3 py-1 text-sm hover:bg-nusa-emas hover:text-nusa-cokelat"
+                  >
+                    Keluar
+                  </button>
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  <NavLink
+                    to="/login"
+                    onClick={() => setMenuTerbuka(false)}
+                    className={kelasLink}
+                  >
+                    Masuk
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink
+                    to="/register"
+                    onClick={() => setMenuTerbuka(false)}
+                    className="rounded bg-nusa-emas px-3 py-1 text-sm font-semibold text-nusa-cokelat"
+                  >
+                    Daftar
+                  </NavLink>
+                </li>
+              </>
+            ))}
         </ul>
       </nav>
     </header>
