@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Taste of Nusantara - restoran masakan tradisional Indonesia">
+  <title>Taste of Nusantara | Restoran Masakan Tradisional Indonesia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <!-- header -->
+  <header class="sticky top-0 z-50 bg-nusa-cokelat text-nusa-krem shadow-md">
+    <nav class="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <a href="#home" class="flex items-center gap-3">
+        <img src="images/logo.png" alt="" class="h-12 w-12 rounded-full bg-nusa-emas object-cover md:h-16 md:w-16">
+        <span class="font-judul text-xl font-bold md:text-2xl">Taste of Nusantara</span>
+      </a>
+      <button id="tombol-menu" type="button" class="rounded border border-nusa-emas px-3 py-1 text-sm md:hidden" aria-label="Buka menu">
+        Menu
+      </button>
+
+      <!-- navbar -->
+      <ul id="daftar-menu" class="absolute left-0 top-full hidden w-full flex-col gap-4 bg-nusa-cokelat px-4 py-4 md:static md:flex md:w-auto md:flex-row md:gap-8 md:p-0">
+        <li><a href="#home" class="font-medium hover:text-nusa-emas">Beranda</a></li>
+        <li><a href="#menu" class="font-medium hover:text-nusa-emas">Menu</a></li>
+        <li><a href="#pesanan" class="font-medium hover:text-nusa-emas">Pesanan</a></li>
+        <li><a href="#reservasi" class="font-medium hover:text-nusa-emas">Reservasi</a></li>
+        <li><a href="#gallery" class="font-medium hover:text-nusa-emas">Galeri</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- hero section -->
+    <section id="home" class="relative flex min-h-[85vh] items-center overflow-hidden bg-nusa-cokelat">
+      <img src="images/hero.jpg" alt="Hidangan khas Nusantara di atas meja"
+           class="absolute inset-0 h-full w-full object-cover"
+           onerror="this.style.display='none'">
+      <div class="absolute inset-0 bg-nusa-cokelat/70"></div>
+      <div class="relative z-10 mx-auto max-w-6xl px-4 py-20 text-center text-white sm:px-6">
+        <p class="animasi-muncul mb-3 text-sm font-medium uppercase tracking-widest text-nusa-emas">
+          Restoran Masakan Tradisional Indonesia
+        </p>
+        <h1 class="animasi-muncul text-4xl font-bold sm:text-5xl md:text-6xl">
+          Taste of Nusantara
+        </h1>
+        <p class="animasi-muncul-2 mx-auto mt-4 max-w-2xl text-base text-nusa-krem sm:text-lg">
+          Cita rasa tradisional dari Sabang sampai Merauke, disajikan hangat untuk Anda dan keluarga.
+        </p>
+
+        <div class="animasi-muncul-3 mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <a href="#menu" class="rounded-full bg-nusa-emas px-8 py-3 font-semibold text-nusa-cokelat transition hover:bg-nusa-merah hover:text-white">
+            Lihat Menu
+          </a>
+          <a href="#reservasi" class="rounded-full border-2 border-white px-8 py-3 font-semibold text-white transition hover:bg-white hover:text-nusa-cokelat">
+            Reservasi Meja
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- menu section -->
+    <section id="menu" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <h2 class="text-center text-3xl font-bold text-nusa-merah">Menu</h2>
+      <div class="garis-judul"></div>
+
+            <div id="filter-menu" class="mt-8 flex flex-wrap justify-center gap-3">
+        <button type="button" data-kategori="All" class="tombol-filter cursor-pointer rounded-full border border-nusa-emas px-5 py-2 text-sm font-medium transition duration-300 hover:-translate-y-0.5 hover:bg-nusa-emas hover:text-nusa-cokelat">Semua</button>
+        <button type="button" data-kategori="Hidangan Utama" class="tombol-filter cursor-pointer rounded-full border border-nusa-emas px-5 py-2 text-sm font-medium transition duration-300 hover:-translate-y-0.5 hover:bg-nusa-emas hover:text-nusa-cokelat">Hidangan Utama</button>
+        <button type="button" data-kategori="Minuman" class="tombol-filter cursor-pointer rounded-full border border-nusa-emas px-5 py-2 text-sm font-medium transition duration-300 hover:-translate-y-0.5 hover:bg-nusa-emas hover:text-nusa-cokelat">Minuman</button>
+        <button type="button" data-kategori="Hidangan Penutup" class="tombol-filter cursor-pointer rounded-full border border-nusa-emas px-5 py-2 text-sm font-medium transition duration-300 hover:-translate-y-0.5 hover:bg-nusa-emas hover:text-nusa-cokelat">Hidangan Penutup</button>
+      </div>
+
+      <div id="menu-grid" class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+      <div class="mt-8 text-center">
+        <button id="tombol-lihat-semua" type="button" class="cursor-pointer rounded-full border border-nusa-emas px-6 py-2 text-sm font-medium transition duration-300 hover:bg-nusa-emas hover:text-nusa-cokelat">Lihat Semua Menu</button>
+      </div>
+    </section>
+
+    <!-- pesanan section -->
+    <section id="pesanan" class="bg-white px-4 py-16 sm:px-6">
+      <div class="mx-auto max-w-6xl">
+        <h2 class="text-center text-3xl font-bold text-nusa-merah">Pesanan Anda</h2>
+        <div class="garis-judul"></div>
+
+        <div class="mx-auto mt-8 max-w-3xl rounded-2xl border border-nusa-emas/40 bg-nusa-krem p-4 shadow-sm sm:p-6">
+          <p class="mb-4 text-sm text-gray-600">Menu yang Anda pilih akan muncul di sini.</p>
+          <div id="daftar-pesanan" class="space-y-3" aria-live="polite">
+            <p id="pesanan-kosong" class="rounded-lg bg-white p-5 text-center text-sm text-gray-500">
+              Keranjang masih kosong. Silakan pilih menu terlebih dahulu.
+            </p>
+        </div>
+          
+        <div class="mt-6 border-t border-nusa-emas/40 pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-lg font-semibold text-nusa-cokelat">
+              Total Item
+            </span>
+            <strong id="total-item" class="text-lg font-bold text-nusa-cokelat">
+              0
+            </strong>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-lg font-semibold text-nusa-cokelat">
+              Total Harga
+            </span>
+            <strong id="total-harga" class="text-xl font-bold text-nusa-merah">
+              Rp 0
+            </strong>
+          </div>
+        </div>
+
+          <p class="mt-2 text-xs text-gray-500">Jumlah pesanan dapat diubah dengan tombol + dan −.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- reservasi section -->
+    <section id="reservasi" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <h2 class="text-center text-3xl font-bold text-nusa-merah">Reservasi Meja</h2>
+      <div class="garis-judul"></div>
+
+      <form id="form-reservasi" novalidate class="mx-auto mt-8 max-w-2xl rounded-2xl border border-nusa-emas/40 bg-white p-4 shadow-sm sm:p-6">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="nama" class="mb-1 block text-sm font-medium">Nama</label>
+            <input id="nama" name="nama" type="text" placeholder="Nama lengkap"
+                   class="w-full rounded-lg border border-nusa-emas/60 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-nusa-emas">
+            <p id="error-nama" class="mt-1 min-h-5 text-xs text-nusa-merah"></p>
+          </div>
+
+          <div>
+            <label for="tanggal" class="mb-1 block text-sm font-medium">Tanggal</label>
+            <input id="tanggal" name="tanggal" type="date"
+                   class="w-full rounded-lg border border-nusa-emas/60 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-nusa-emas">
+            <p id="error-tanggal" class="mt-1 min-h-5 text-xs text-nusa-merah"></p>
+          </div>
+
+          <div>
+            <label for="jam" class="mb-1 block text-sm font-medium">Jam</label>
+            <input id="jam" name="jam" type="time"
+                   class="w-full rounded-lg border border-nusa-emas/60 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-nusa-emas">
+            <p id="error-jam" class="mt-1 min-h-5 text-xs text-nusa-merah"></p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="jumlah" class="mb-1 block text-sm font-medium">Jumlah Orang</label>
+            <input id="jumlah" name="jumlah" type="number" placeholder="Contoh: 4"
+                   class="w-full rounded-lg border border-nusa-emas/60 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-nusa-emas">
+            <p id="error-jumlah" class="mt-1 min-h-5 text-xs text-nusa-merah"></p>
+          </div>
+        </div>
+
+        <button type="submit" class="mt-2 w-full cursor-pointer rounded-full bg-nusa-emas px-8 py-3 font-semibold text-nusa-cokelat transition hover:bg-nusa-merah hover:text-white">
+          Reservasi Sekarang
+        </button>
+
+        <p id="pesan-reservasi" class="mt-4 hidden rounded-lg p-3 text-center text-sm" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- galeri section -->
+    <section id="gallery" class="bg-white px-4 py-16 sm:px-6">
+      <div class="mx-auto max-w-6xl">
+        <h2 class="text-center text-3xl font-bold text-nusa-merah">Galeri</h2>
+        <div class="garis-judul"></div>
+        <div id="galeri-grid" class="mt-8 grid grid-cols-2 gap-3 transition-opacity duration-500 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"></div>
+        <div class="mt-8 text-center">
+          <button id="tombol-galeri-semua" type="button" class="cursor-pointer rounded-full border border-nusa-emas px-6 py-2 text-sm font-medium transition duration-300 hover:bg-nusa-emas hover:text-nusa-cokelat">Lihat Selengkapnya</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- footer -->
+  <footer class="bg-nusa-cokelat text-nusa-krem">
+    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
+      <div>
+        <h3 class="mb-3 text-xl font-bold text-nusa-emas">Taste of Nusantara</h3>
+        <p class="text-sm leading-relaxed">
+          Menyajikan masakan tradisional Indonesia dengan bumbu rempah asli.
+        </p>
+        <address class="mt-3 text-sm not-italic leading-relaxed">
+          Jl. Rempah Nusantara No.17<br>
+              Medan, Sumatera Utara 20112
+        </address>
+      </div>
+      <div>
+        <h3 class="mb-3 text-xl font-bold text-nusa-emas">Jam Buka</h3>
+        <ul class="space-y-1 text-sm">
+          <li>Senin - Jumat : 10.00 - 22.00</li>
+          <li>Sabtu - Minggu : 09.00 - 23.00</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="mb-3 text-xl font-bold text-nusa-emas">Kontak</h3>
+        <ul class="space-y-1 text-sm">
+          <li>Telepon: 0812-0000-0000</li>
+          <li>Email: halo@tasteofnusantara.id</li>
+        </ul>
+        <ul class="mt-4 flex gap-4 text-sm">
+          <li><a href="#" class="hover:text-nusa-emas">Instagram</a></li>
+          <li><a href="#" class="hover:text-nusa-emas">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-nusa-krem/20 py-4 text-center text-xs">
+      &copy; <span id="tahun"></span> Taste of Nusantara.
+    </div>
+  </footer>
+
+  <!-- modal gambar -->
+  <div id="modal-gambar" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-4"
+       role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+    <div class="relative w-full max-w-3xl">
+      <button id="tombol-tutup-modal" type="button"
+              class="absolute -right-3 -top-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-nusa-emas text-2xl font-bold text-nusa-cokelat hover:bg-white"
+              aria-label="Tutup foto">&times;</button>
+      <img id="modal-foto" alt="" class="max-h-[80vh] w-full rounded-xl object-contain">
+      <p id="modal-keterangan" class="mt-3 text-center font-judul text-lg text-white"></p>
+    </div>
+  </div>
+
+  <!-- script -->
+  <script type="module" src="./menu.js"></script>
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./pesanan.js"></script>
+  <script type="module" src="./reservasi.js"></script>
+  <script type="module" src="./galeri.js"></script>
+</body>
+</html>
