@@ -1,0 +1,64 @@
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
+
+const daftarLink = [
+  { nama: "Beranda", path: "/" },
+  { nama: "Menu", path: "/menu" },
+  { nama: "Pesanan", path: "/pesanan" },
+  { nama: "Reservasi", path: "/reservasi" },
+  { nama: "Galeri", path: "/galeri" },
+];
+
+function Navbar() {
+  const [menuTerbuka, setMenuTerbuka] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 bg-nusa-cokelat text-nusa-krem shadow-md">
+      <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <NavLink to="/" className="flex items-center gap-3">
+          <img
+            src="/images/logo.png"
+            alt=""
+            className="h-12 w-12 rounded-full bg-nusa-emas object-cover md:h-16 md:w-16"
+          />
+          <span className="font-judul text-xl font-bold md:text-2xl">
+            Taste of Nusantara
+          </span>
+        </NavLink>
+
+        <button
+          type="button"
+          onClick={() => setMenuTerbuka(!menuTerbuka)}
+          className="rounded border border-nusa-emas px-3 py-1 text-sm md:hidden"
+          aria-label="Buka menu"
+        >
+          Menu
+        </button>
+
+        <ul
+          className={`absolute left-0 top-full w-full flex-col gap-4 bg-nusa-cokelat px-4 py-4 md:static md:flex md:w-auto md:flex-row md:gap-8 md:p-0 ${
+            menuTerbuka ? "flex" : "hidden"
+          }`}
+        >
+          {daftarLink.map((link) => (
+            <li key={link.path}>
+              <NavLink
+                to={link.path}
+                onClick={() => setMenuTerbuka(false)}
+                className={({ isActive }) =>
+                  `font-medium hover:text-nusa-emas ${
+                    isActive ? "text-nusa-emas" : ""
+                  }`
+                }
+              >
+                {link.nama}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+}
+
+export default Navbar;
