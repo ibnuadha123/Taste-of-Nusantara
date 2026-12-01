@@ -43,7 +43,11 @@ function LoginPage() {
     setLoading(false);
 
     if (error) {
-      setPesan("Email atau password salah.");
+      setPesan(
+        error.message.toLowerCase().includes("not confirmed")
+          ? "Email belum dikonfirmasi. Cek kotak masuk."
+          : "Email atau password salah."
+      );
     }
   }
 

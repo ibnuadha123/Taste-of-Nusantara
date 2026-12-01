@@ -43,6 +43,7 @@ function Navbar() {
           onClick={() => setMenuTerbuka(!menuTerbuka)}
           className="rounded border border-nusa-emas px-3 py-1 text-sm md:hidden"
           aria-label="Buka menu"
+          aria-expanded={menuTerbuka}
         >
           Menu
         </button>
