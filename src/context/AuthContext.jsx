@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 
 const AuthContext = createContext(null);
@@ -17,23 +17,32 @@ export function AuthProvider({ children }) {
       .from("profiles")
       .select("nama, role")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
     setProfile(data ?? null);
   }
 
+  const idTerakhir = useRef(null);
+
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
+      const user = data.session?.user;
+      idTerakhir.current = user?.id ?? null;
       setSession(data.session);
-      await muatProfil(data.session?.user);
+      await muatProfil(user);
       setLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, sesiBaru) => {
-        setSession(sesiBaru);
-        setTimeout(() => muatProfil(sesiBaru?.user), 0);
-      }
-    );
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, sesiBaru) => {
+      setSession(sesiBaru);
+      const id = sesiBaru?.user?.id ?? null;
+      if (id === idTerakhir.current) return; // refresh token dll.: profil tak perlu dimuat ulang
+      idTerakhir.current = id;
+      setLoading(true);
+      setTimeout(async () => {
+        await muatProfil(sesiBaru?.user);
+        setLoading(false);
+      }, 0);
+    });
 
     return () => listener.subscription.unsubscribe();
   }, []);
