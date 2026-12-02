@@ -12,7 +12,7 @@ const daftarLink = [
 
 function Navbar() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
-  const { user, profile, loading, signOut } = useAuth();
+  const { user, profile, loading, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
 
   async function keluar() {
@@ -64,6 +64,18 @@ function Navbar() {
               </NavLink>
             </li>
           ))}
+
+          {isAdmin && (
+            <li>
+              <NavLink
+                to="/admin/reservasi"
+                onClick={() => setMenuTerbuka(false)}
+                className={kelasLink}
+              >
+                Kelola Reservasi
+              </NavLink>
+            </li>
+          )}
 
           {!loading &&
             (user ? (
