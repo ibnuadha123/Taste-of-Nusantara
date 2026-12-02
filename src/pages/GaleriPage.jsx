@@ -3,19 +3,20 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import GaleriGrid from "../components/galeri/GaleriGrid";
 import ModalGambar from "../components/galeri/ModalGambar";
-import { galeriContoh } from "../data/galeriContoh";
+import { supabase } from "../lib/supabaseClient";
 
 const JUMLAH_AWAL = 4;
 const JEDA_GANTI = 5000;
 const DURASI_FADE = 500;
 
-// TODO: ganti dengan data Supabase:
-//   const { data, error } = await supabase
-//     .from("gallery").select("id, caption, urutan, menus(id, nama, gambar)").order("urutan");
-//   if (error) throw error;
-//   return data;
 async function muatGaleri() {
-  return galeriContoh;
+  const { data, error } = await supabase
+    .from("gallery")
+    .select("id, caption, urutan, menus(id, nama, gambar)")
+    .order("urutan")
+    .order("id");
+  if (error) throw error;
+  return data;
 }
 
 function siapkan(baris) {
