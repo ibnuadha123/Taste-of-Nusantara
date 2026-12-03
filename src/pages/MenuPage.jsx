@@ -1,8 +1,17 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useAuth } from "../context/AuthContext";
 
 const JUMLAH_AWAL = 4;
+
+const FORM_KOSONG = {
+  nama: "",
+  harga: "",
+  category_id: "",
+  gambar: "",
+  deskripsi: "",
+};
 
 function ambilAcak(daftar, jumlah) {
   const salinan = [...daftar];
@@ -16,6 +25,8 @@ function ambilAcak(daftar, jumlah) {
 }
 
 function MenuPage() {
+  const { isAdmin } = useAuth();
+
   const [menuData, setMenuData] = useState([]);
   const [kategoriData, setKategoriData] = useState([]);
   const [kategoriAktif, setKategoriAktif] = useState("All");
@@ -24,52 +35,72 @@ function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function ambilData() {
-      const [hasilMenu, hasilKategori] = await Promise.all([
-        supabase
-          .from("menus")
-          .select("id, nama, harga, gambar, deskripsi, category_id")
-          .order("id"),
-        supabase
-          .from("categories")
-          .select("id, nama")
-          .order("id"),
-      ]);
+  const [form, setForm] = useState(FORM_KOSONG);
+  const [errors, setErrors] = useState({});
+  const [sedangEdit, setSedangEdit] = useState(null);
+  const [formTerbuka, setFormTerbuka] = useState(false);
+  const [menyimpan, setMenyimpan] = useState(false);
+  const [pesan, setPesan] = useState("");
 
-      if (hasilMenu.error || hasilKategori.error) {
-        setError(
-          hasilMenu.error?.message || hasilKategori.error?.message
-        );
-        setLoading(false);
-        return;
-      }
+  async function muatData() {
+    setLoading(true);
+    setError("");
 
-      const kategoriMap = Object.fromEntries(
-        hasilKategori.data.map((kategori) => [
-          kategori.id,
-          kategori.nama,
-        ])
+    const [hasilMenu, hasilKategori] = await Promise.all([
+      supabase
+        .from("menus")
+        .select("id, nama, harga, gambar, deskripsi, category_id")
+        .order("id"),
+      supabase
+        .from("categories")
+        .select("id, nama")
+        .order("id"),
+    ]);
+
+    if (hasilMenu.error || hasilKategori.error) {
+      setError(
+        hasilMenu.error?.message || hasilKategori.error?.message
       );
-
-      const daftarMenu = hasilMenu.data.map((menu) => ({
-        ...menu,
-        kategori: kategoriMap[menu.category_id] || "Tanpa Kategori",
-      }));
-
-      setMenuData(daftarMenu);
-      setKategoriData(hasilKategori.data);
-      setPilihanAcak(ambilAcak(daftarMenu, JUMLAH_AWAL));
       setLoading(false);
+      return;
     }
 
-    ambilData();
+    const kategoriMap = Object.fromEntries(
+      hasilKategori.data.map((kategori) => [
+        kategori.id,
+        kategori.nama,
+      ])
+    );
+
+    const daftarMenu = hasilMenu.data.map((menu) => ({
+      ...menu,
+      kategori: kategoriMap[menu.category_id] || "Tanpa Kategori",
+    }));
+
+    setMenuData(daftarMenu);
+    setKategoriData(hasilKategori.data);
+
+    const hasil =
+      kategoriAktif === "All"
+        ? daftarMenu
+        : daftarMenu.filter(
+            (menu) => menu.kategori === kategoriAktif
+          );
+
+    setPilihanAcak(ambilAcak(hasil, JUMLAH_AWAL));
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    muatData();
   }, []);
 
   const hasilFilter =
     kategoriAktif === "All"
       ? menuData
-      : menuData.filter((menu) => menu.kategori === kategoriAktif);
+      : menuData.filter(
+          (menu) => menu.kategori === kategoriAktif
+        );
 
   const daftarTampil = tampilSemua ? hasilFilter : pilihanAcak;
 
@@ -80,13 +111,168 @@ function MenuPage() {
     const hasil =
       kategori === "All"
         ? menuData
-        : menuData.filter((menu) => menu.kategori === kategori);
+        : menuData.filter(
+            (menu) => menu.kategori === kategori
+          );
 
     setPilihanAcak(ambilAcak(hasil, JUMLAH_AWAL));
   }
 
-  function ubahTampilan() {
-    setTampilSemua(!tampilSemua);
+  function ubahForm(e) {
+    const { name, value } = e.target;
+
+    setForm((sebelumnya) => ({
+      ...sebelumnya,
+      [name]: value,
+    }));
+
+    setErrors((sebelumnya) => ({
+      ...sebelumnya,
+      [name]: "",
+    }));
+  }
+
+  function validasiForm() {
+    const kesalahan = {};
+    const nama = form.nama.trim();
+    const harga = Number(form.harga);
+
+    if (nama.length < 2 || nama.length > 100) {
+      kesalahan.nama = "Nama harus terdiri dari 2–100 karakter.";
+    }
+
+    if (
+      form.harga.trim() === "" ||
+      !Number.isInteger(harga) ||
+      harga <= 0
+    ) {
+      kesalahan.harga = "Harga harus berupa angka positif.";
+    }
+
+    if (
+      !form.category_id ||
+      !kategoriData.some(
+        (kategori) => String(kategori.id) === form.category_id
+      )
+    ) {
+      kesalahan.category_id = "Kategori wajib dipilih.";
+    }
+
+    try {
+      const url = new URL(form.gambar);
+
+      if (
+        !["http:", "https:"].includes(url.protocol) ||
+        !form.gambar.trim()
+      ) {
+        kesalahan.gambar = "Masukkan URL gambar yang valid.";
+      }
+    } catch {
+      kesalahan.gambar = "Masukkan URL gambar yang valid.";
+    }
+
+    setErrors(kesalahan);
+
+    return Object.keys(kesalahan).length === 0;
+  }
+
+  function bukaFormTambah() {
+    setForm(FORM_KOSONG);
+    setErrors({});
+    setSedangEdit(null);
+    setPesan("");
+    setFormTerbuka(true);
+  }
+
+  function bukaFormEdit(menu) {
+    setForm({
+      nama: menu.nama,
+      harga: String(menu.harga),
+      category_id: String(menu.category_id),
+      gambar: menu.gambar || "",
+      deskripsi: menu.deskripsi || "",
+    });
+
+    setErrors({});
+    setSedangEdit(menu.id);
+    setPesan("");
+    setFormTerbuka(true);
+  }
+
+  function tutupForm() {
+    setFormTerbuka(false);
+    setForm(FORM_KOSONG);
+    setErrors({});
+    setSedangEdit(null);
+  }
+
+  async function simpanMenu(e) {
+    e.preventDefault();
+    setPesan("");
+
+    if (!validasiForm()) return;
+
+    setMenyimpan(true);
+
+    const dataMenu = {
+      nama: form.nama.trim(),
+      harga: Number(form.harga),
+      category_id: Number(form.category_id),
+      gambar: form.gambar.trim(),
+      deskripsi: form.deskripsi.trim(),
+    };
+
+    let hasil;
+
+    if (sedangEdit !== null) {
+      hasil = await supabase
+        .from("menus")
+        .update(dataMenu)
+        .eq("id", sedangEdit);
+    } else {
+      hasil = await supabase
+        .from("menus")
+        .insert([dataMenu]);
+    }
+
+    setMenyimpan(false);
+
+    if (hasil.error) {
+      setPesan(`Gagal menyimpan menu: ${hasil.error.message}`);
+      return;
+    }
+
+    setPesan(
+      sedangEdit !== null
+        ? "Menu berhasil diperbarui."
+        : "Menu berhasil ditambahkan."
+    );
+
+    tutupForm();
+    await muatData();
+  }
+
+  async function hapusMenu(menu) {
+    const yakin = window.confirm(
+      `Yakin ingin menghapus menu "${menu.nama}"?`
+    );
+
+    if (!yakin) return;
+
+    setPesan("");
+
+    const { error: errorHapus } = await supabase
+      .from("menus")
+      .delete()
+      .eq("id", menu.id);
+
+    if (errorHapus) {
+      setPesan(`Gagal menghapus menu: ${errorHapus.message}`);
+      return;
+    }
+
+    setPesan("Menu berhasil dihapus.");
+    await muatData();
   }
 
   return (
@@ -94,7 +280,157 @@ function MenuPage() {
       <h1 className="text-center text-3xl font-bold text-nusa-merah">
         Menu
       </h1>
+
       <div className="garis-judul"></div>
+
+      {isAdmin && (
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={bukaFormTambah}
+            className="rounded-full bg-nusa-emas px-6 py-3 font-semibold text-nusa-cokelat transition hover:bg-nusa-merah hover:text-nusa-krem"
+          >
+            + Tambah Menu
+          </button>
+        </div>
+      )}
+
+      {pesan && (
+        <p className="mt-5 text-center font-medium text-nusa-merah">
+          {pesan}
+        </p>
+      )}
+
+      {formTerbuka && isAdmin && (
+        <form
+          onSubmit={simpanMenu}
+          noValidate
+          className="mx-auto mt-8 max-w-2xl rounded-xl bg-white p-6 shadow-md"
+        >
+          <h2 className="mb-5 text-xl font-bold text-nusa-cokelat">
+            {sedangEdit !== null ? "Edit Menu" : "Tambah Menu"}
+          </h2>
+
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1 block font-semibold">
+                Nama Menu
+              </label>
+              <input
+                type="text"
+                name="nama"
+                value={form.nama}
+                onChange={ubahForm}
+                maxLength={100}
+                className="w-full rounded-lg border p-3"
+                placeholder="Masukkan nama menu"
+              />
+              {errors.nama && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.nama}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block font-semibold">
+                Harga
+              </label>
+              <input
+                type="number"
+                name="harga"
+                value={form.harga}
+                onChange={ubahForm}
+                min="1"
+                step="1"
+                className="w-full rounded-lg border p-3"
+                placeholder="Masukkan harga"
+              />
+              {errors.harga && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.harga}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block font-semibold">
+                Kategori
+              </label>
+              <select
+                name="category_id"
+                value={form.category_id}
+                onChange={ubahForm}
+                className="w-full rounded-lg border p-3"
+              >
+                <option value="">Pilih kategori</option>
+                {kategoriData.map((kategori) => (
+                  <option key={kategori.id} value={kategori.id}>
+                    {kategori.nama}
+                  </option>
+                ))}
+              </select>
+              {errors.category_id && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.category_id}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block font-semibold">
+                URL Gambar
+              </label>
+              <input
+                type="url"
+                name="gambar"
+                value={form.gambar}
+                onChange={ubahForm}
+                className="w-full rounded-lg border p-3"
+                placeholder="https://contoh.com/gambar.jpg"
+              />
+              {errors.gambar && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.gambar}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block font-semibold">
+                Deskripsi
+              </label>
+              <textarea
+                name="deskripsi"
+                value={form.deskripsi}
+                onChange={ubahForm}
+                rows={3}
+                className="w-full rounded-lg border p-3"
+                placeholder="Masukkan deskripsi menu"
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={menyimpan}
+              className="rounded-full bg-nusa-emas px-6 py-2 font-semibold text-nusa-cokelat disabled:opacity-50"
+            >
+              {menyimpan ? "Menyimpan..." : "Simpan"}
+            </button>
+
+            <button
+              type="button"
+              onClick={tutupForm}
+              disabled={menyimpan}
+              className="rounded-full bg-gray-200 px-6 py-2 font-semibold text-gray-700"
+            >
+              Batal
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button
@@ -164,7 +500,7 @@ function MenuPage() {
                   </p>
 
                   <p className="mt-3 font-semibold text-nusa-cokelat">
-                    Rp {menu.harga.toLocaleString("id-ID")}
+                    Rp {Number(menu.harga).toLocaleString("id-ID")}
                   </p>
 
                   <button
@@ -175,6 +511,26 @@ function MenuPage() {
                   >
                     Pesan
                   </button>
+
+                  {isAdmin && (
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => bukaFormEdit(menu)}
+                        className="flex-1 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => hapusMenu(menu)}
+                        className="flex-1 rounded-lg bg-red-600 px-3 py-2 font-semibold text-white hover:bg-red-700"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
@@ -185,7 +541,7 @@ function MenuPage() {
               <button
                 id="tombol-lihat-semua"
                 type="button"
-                onClick={ubahTampilan}
+                onClick={() => setTampilSemua(!tampilSemua)}
                 className="rounded-full bg-nusa-emas px-6 py-3 font-semibold text-nusa-cokelat transition hover:bg-nusa-merah hover:text-nusa-krem"
               >
                 {tampilSemua
