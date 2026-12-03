@@ -12,6 +12,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import ProfilPage from "./pages/ProfilPage.jsx";
 import AdminGaleriPage from "./pages/AdminGaleriPage.jsx";
 import AdminReservasiPage from "./pages/AdminReservasiPage.jsx";
+import AdminPesananPage from "./pages/AdminPesananPage.jsx";
 
 function App() {
   return (
@@ -30,10 +31,11 @@ function App() {
             <Route path="/profil" element={<ProfilPage />}></Route>
           </Route>
 
-          <Route element={<ProtectedRoute adminOnly />}>
-            <Route path="/admin/galeri" element={<AdminGaleriPage />}></Route>
-            <Route path="/admin/reservasi" element={<AdminReservasiPage />}></Route>
-          </Route>
+<Route element={<ProtectedRoute adminOnly />}>
+  <Route path="/admin/galeri" element={<AdminGaleriPage />}></Route>
+  <Route path="/admin/reservasi" element={<AdminReservasiPage />}></Route>
+  <Route path="/admin/pesanan" element={<AdminPesananPage />}></Route>
+</Route>
 
           <Route path="*" element={<NotFoundPage />}></Route>
         </Route>
