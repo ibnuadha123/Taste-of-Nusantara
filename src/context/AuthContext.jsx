@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 
@@ -13,11 +14,13 @@ export function AuthProvider({ children }) {
       setProfile(null);
       return;
     }
+
     const { data } = await supabase
       .from("profiles")
       .select("nama, role")
       .eq("id", user.id)
       .maybeSingle();
+
     setProfile(data ?? null);
   }
 
@@ -32,17 +35,22 @@ export function AuthProvider({ children }) {
       setLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, sesiBaru) => {
-      setSession(sesiBaru);
-      const id = sesiBaru?.user?.id ?? null;
-      if (id === idTerakhir.current) return; // refresh token dll.: profil tak perlu dimuat ulang
-      idTerakhir.current = id;
-      setLoading(true);
-      setTimeout(async () => {
-        await muatProfil(sesiBaru?.user);
-        setLoading(false);
-      }, 0);
-    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, sesiBaru) => {
+        setSession(sesiBaru);
+        const id = sesiBaru?.user?.id ?? null;
+
+        if (id === idTerakhir.current) return;
+
+        idTerakhir.current = id;
+        setLoading(true);
+
+        setTimeout(async () => {
+          await muatProfil(sesiBaru?.user);
+          setLoading(false);
+        }, 0);
+      }
+    );
 
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -56,7 +64,11 @@ export function AuthProvider({ children }) {
     refreshProfile: () => muatProfil(session?.user),
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
