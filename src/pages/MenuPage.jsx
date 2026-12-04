@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 
 const JUMLAH_AWAL = 4;
@@ -25,6 +26,7 @@ function ambilAcak(daftar, jumlah) {
 }
 
 function MenuPage() {
+  const { tambahKeranjang } = useCart();
   const { isAdmin } = useAuth();
 
   const [menuData, setMenuData] = useState([]);
@@ -32,6 +34,7 @@ function MenuPage() {
   const [kategoriAktif, setKategoriAktif] = useState("All");
   const [pilihanAcak, setPilihanAcak] = useState([]);
   const [tampilSemua, setTampilSemua] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -51,6 +54,7 @@ function MenuPage() {
         .from("menus")
         .select("id, nama, harga, gambar, deskripsi, category_id")
         .order("id"),
+
       supabase
         .from("categories")
         .select("id, nama")
@@ -59,7 +63,8 @@ function MenuPage() {
 
     if (hasilMenu.error || hasilKategori.error) {
       setError(
-        hasilMenu.error?.message || hasilKategori.error?.message
+        hasilMenu.error?.message ||
+        hasilKategori.error?.message
       );
       setLoading(false);
       return;
@@ -102,7 +107,9 @@ function MenuPage() {
           (menu) => menu.kategori === kategoriAktif
         );
 
-  const daftarTampil = tampilSemua ? hasilFilter : pilihanAcak;
+  const daftarTampil = tampilSemua
+    ? hasilFilter
+    : pilihanAcak;
 
   function pilihKategori(kategori) {
     setKategoriAktif(kategori);
@@ -275,6 +282,14 @@ function MenuPage() {
     await muatData();
   }
 
+  function formatRupiah(harga) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(harga);
+  }
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <h1 className="text-center text-3xl font-bold text-nusa-merah">
@@ -406,7 +421,7 @@ function MenuPage() {
                 onChange={ubahForm}
                 rows={3}
                 className="w-full rounded-lg border p-3"
-                placeholder="Masukkan deskripsi menu"
+                placeholder="Masukkan deskripsi"
               />
             </div>
           </div>
@@ -473,68 +488,75 @@ function MenuPage() {
 
       {!loading && !error && (
         <>
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {daftarTampil.map((menu, index) => (
-              <article
-                key={menu.id}
-                className="animasi-muncul flex flex-col overflow-hidden rounded-xl bg-white shadow-md transition duration-500 ease-out hover:-translate-y-1 hover:shadow-lg"
-                style={{ animationDelay: `${index * 30}ms` }}
-              >
-                <img
-                  src={menu.gambar}
-                  alt={menu.nama}
-                  className="h-48 w-full object-cover"
-                />
-
-                <div className="flex flex-1 flex-col p-4">
-                  <span className="text-xs font-semibold uppercase text-nusa-merah">
-                    {menu.kategori}
-                  </span>
-
-                  <h3 className="mt-1 text-lg font-bold text-nusa-cokelat">
-                    {menu.nama}
-                  </h3>
-
-                  <p className="mt-1 flex-1 text-sm text-gray-600">
-                    {menu.deskripsi}
-                  </p>
-
-                  <p className="mt-3 font-semibold text-nusa-cokelat">
-                    Rp {Number(menu.harga).toLocaleString("id-ID")}
-                  </p>
-
-                  <button
-                    type="button"
-                    disabled
-                    className="mt-4 w-full cursor-not-allowed rounded-full bg-nusa-cokelat px-4 py-2 font-semibold text-nusa-krem opacity-70"
-                    aria-label={`Pesan ${menu.nama}`}
-                  >
-                    Pesan
-                  </button>
-
-                  {isAdmin && (
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => bukaFormEdit(menu)}
-                        className="flex-1 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700"
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => hapusMenu(menu)}
-                        className="flex-1 rounded-lg bg-red-600 px-3 py-2 font-semibold text-white hover:bg-red-700"
-                      >
-                        Hapus
-                      </button>
-                    </div>
+          {daftarTampil.length === 0 ? (
+            <p className="mt-10 text-center">
+              Belum ada menu tersedia.
+            </p>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {daftarTampil.map((menu, index) => (
+                <article
+                  key={menu.id}
+                  className="animasi-muncul flex flex-col overflow-hidden rounded-xl bg-white shadow-md transition duration-500 ease-out hover:-translate-y-1 hover:shadow-lg"
+                  style={{ animationDelay: `${index * 30}ms` }}
+                >
+                  {menu.gambar && (
+                    <img
+                      src={menu.gambar}
+                      alt={menu.nama}
+                      className="h-48 w-full object-cover"
+                    />
                   )}
-                </div>
-              </article>
-            ))}
-          </div>
+
+                  <div className="flex flex-1 flex-col p-4">
+                    <span className="text-xs font-semibold uppercase text-nusa-merah">
+                      {menu.kategori}
+                    </span>
+
+                    <h3 className="mt-1 text-lg font-bold text-nusa-cokelat">
+                      {menu.nama}
+                    </h3>
+
+                    <p className="mt-1 flex-1 text-sm text-gray-600">
+                      {menu.deskripsi}
+                    </p>
+
+                    <p className="mt-3 font-semibold text-nusa-cokelat">
+                      {formatRupiah(menu.harga)}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => tambahKeranjang(menu)}
+                      className="mt-4 w-full rounded-full bg-nusa-cokelat px-4 py-2 font-semibold text-nusa-krem transition hover:bg-nusa-merah"
+                    >
+                      Tambah ke Keranjang
+                    </button>
+
+                    {isAdmin && (
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => bukaFormEdit(menu)}
+                          className="flex-1 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700"
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => hapusMenu(menu)}
+                          className="flex-1 rounded-lg bg-red-600 px-3 py-2 font-semibold text-white hover:bg-red-700"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
 
           {hasilFilter.length > JUMLAH_AWAL && (
             <div className="mt-10 text-center">
