@@ -424,4 +424,90 @@ Insight:
 Hanya 6 dari 74 pelanggan (8%) yang kembali memesan, dengan sumbangan 17,4%
 penjualan. Program loyalitas (lihat Q8) berpotensi menaikkan angka ini.
 
+
+================================================================================
+Q12. [BEBAS - PEMBAYARAN] Penjualan dan Pembatalan per Metode Pembayaran
+================================================================================
+Masalah yang dijawab:
+Metode pembayaran mana yang paling banyak dipakai dan menyumbang penjualan
+terbesar, dan metode mana yang paling sering berujung pembatalan? Dipakai untuk
+memutuskan metode yang perlu dipermudah (promo, verifikasi lebih cepat) atau
+diwaspadai.
+
+Query:
+SELECT
+  metode_pembayaran,
+  COUNT(*)                                                       AS jumlah_pesanan,
+  COUNT(*) FILTER (WHERE status = 'dibatalkan')                  AS dibatalkan,
+  ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'dibatalkan')
+        / COUNT(*), 1)                                           AS persen_batal,
+  SUM(total) FILTER (WHERE status <> 'dibatalkan')               AS penjualan,
+  ROUND(100.0 * SUM(total) FILTER (WHERE status <> 'dibatalkan')
+        / SUM(SUM(total) FILTER (WHERE status <> 'dibatalkan')) OVER (), 1)
+                                                                 AS kontribusi_persen
+FROM orders
+GROUP BY metode_pembayaran
+ORDER BY penjualan DESC;
+
+Hasil:
+ metode_pembayaran | jumlah_pesanan | dibatalkan | persen_batal | penjualan | kontribusi_persen
+-------------------+----------------+------------+--------------+-----------+-------------------
+ COD               |             34 |          2 |          5.9 |   3386000 |              40.4
+ E-Wallet          |             34 |          6 |         17.6 |   2832000 |              33.8
+ Transfer Bank     |             24 |          4 |         16.7 |   2153000 |              25.7
+
+Insight:
+COD menyumbang penjualan terbesar (40,4%) dengan pembatalan terendah (5,9%).
+Pembayaran non-tunai (E-Wallet dan Transfer Bank) batal sekitar 3 kali lebih
+sering, kemungkinan karena pelanggan tidak menyelesaikan pembayaran. Perlu
+dicek apakah proses konfirmasi pembayarannya terlalu lama.
+
+
+================================================================================
+Q13. [BEBAS - OPERASIONAL] Sesi Waktu Tersibuk
+================================================================================
+Masalah yang dijawab:
+Pada sesi waktu apa pesanan paling banyak masuk? Dipakai untuk mengatur jumlah
+karyawan dapur dan kasir per sesi. Jam dihitung dalam zona waktu WIB
+(AT TIME ZONE 'Asia/Jakarta') karena database menyimpan waktu dalam UTC, lalu
+dikelompokkan dengan CASE. Pesanan yang dibatalkan tidak dihitung.
+
+Query:
+SELECT
+  sesi,
+  COUNT(*)                                             AS jumlah_pesanan,
+  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)   AS persen_pesanan,
+  SUM(total)                                           AS penjualan,
+  ROUND(AVG(total))                                    AS rata_rata_nilai_pesanan
+FROM (
+  SELECT
+    total,
+    CASE
+      WHEN EXTRACT(HOUR FROM created_at AT TIME ZONE 'Asia/Jakarta') BETWEEN 10 AND 13
+        THEN '1. Siang (10.00-13.59)'
+      WHEN EXTRACT(HOUR FROM created_at AT TIME ZONE 'Asia/Jakarta') BETWEEN 14 AND 17
+        THEN '2. Sore (14.00-17.59)'
+      WHEN EXTRACT(HOUR FROM created_at AT TIME ZONE 'Asia/Jakarta') BETWEEN 18 AND 21
+        THEN '3. Malam (18.00-21.59)'
+      ELSE '4. Di luar jam utama (22.00-09.59)'
+    END AS sesi
+  FROM orders
+  WHERE status <> 'dibatalkan'
+) per_pesanan
+GROUP BY sesi
+ORDER BY sesi;
+
+Hasil:
+ sesi                               | jumlah_pesanan | persen_pesanan | penjualan | rata_rata_nilai_pesanan
+------------------------------------+----------------+----------------+-----------+-------------------------
+ 1. Siang (10.00-13.59)             |             32 |           40.0 |   4023000 |                  125719
+ 2. Sore (14.00-17.59)              |             24 |           30.0 |   2282000 |                   95083
+ 3. Malam (18.00-21.59)             |             17 |           21.3 |   1706000 |                  100353
+ 4. Di luar jam utama (22.00-09.59) |              7 |            8.8 |    360000 |                   51429
+
+Insight:
+Sesi siang paling ramai (40% pesanan) dan nilai pesanannya paling besar, jadi
+dapur perlu paling banyak karyawan pada pukul 10.00-14.00. Pesanan di luar jam
+utama sedikit dan nilainya kecil.
+
 ================================================================================
