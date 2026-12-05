@@ -12,6 +12,35 @@ function terjemahkan(error) {
   return "Terjadi kesalahan saat membuat pesanan. Coba lagi.";
 }
 
+// Batas sama dengan CHECK constraint di tabel orders
+const NAMA_MIN = 2;
+const NAMA_MAKS = 100;
+const METODE = ["Transfer Bank", "E-Wallet", "COD"];
+const formKosong = { nama: "", telepon: "", metode: "" };
+
+// Spasi dan tanda hubung dibuang: "0812-3456 7890" -> "081234567890"
+function bersihkanTelepon(t) {
+  return t.replace(/[\s-]/g, "");
+}
+
+function validasi(form) {
+  const err = {};
+  const nama = form.nama.trim();
+  if (!nama) err.nama = "Nama wajib diisi.";
+  else if (nama.length < NAMA_MIN || nama.length > NAMA_MAKS) {
+    err.nama = `Nama harus ${NAMA_MIN}-${NAMA_MAKS} karakter.`;
+  }
+
+  const telepon = bersihkanTelepon(form.telepon);
+  if (!telepon) err.telepon = "Nomor telepon wajib diisi.";
+  else if (!/^\+?[0-9]{9,15}$/.test(telepon)) {
+    err.telepon = "Nomor telepon harus berisi 9-15 angka (boleh diawali +).";
+  }
+
+  if (!METODE.includes(form.metode)) err.metode = "Pilih metode pembayaran.";
+  return err;
+}
+
 export default function PesananPage() {
   const {
     cart,
@@ -22,9 +51,14 @@ export default function PesananPage() {
   } = useCart();
 
   // State checkout
-  const [nama, setNama] = useState("");
-  const [telepon, setTelepon] = useState("");
-  const [metodePembayaran, setMetodePembayaran] = useState("");
+  const [form, setForm] = useState(formKosong);
+  const [errors, setErrors] = useState({});
+
+  function ubah(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" });
+    setBerhasil("");
+  }
 
   // State pesan dan loading
   const [error, setError] = useState("");
@@ -169,28 +203,17 @@ export default function PesananPage() {
       return;
     }
 
-    if (nama.trim().length < 2 || nama.trim().length > 100) {
-      setError("Nama harus terdiri dari 2 sampai 100 karakter.");
-      return;
-    }
-
-    if (!/^\+?[0-9]{9,15}$/.test(telepon.trim())) {
-      setError("Nomor telepon harus berisi 9 sampai 15 angka.");
-      return;
-    }
-
-    if (!metodePembayaran) {
-      setError("Silakan pilih metode pembayaran.");
-      return;
-    }
+    const err = validasi(form);
+    setErrors(err);
+    if (Object.keys(err).length > 0) return;
 
     try {
       setLoading(true);
 
       const { data, error } = await supabase.rpc("create_order", {
-        p_customer_name: nama.trim(),
-        p_telepon: telepon.trim(),
-        p_metode: metodePembayaran,
+        p_customer_name: form.nama.trim(),
+        p_telepon: bersihkanTelepon(form.telepon),
+        p_metode: form.metode,
         p_items: cart.map((item) => ({
           menu_id: item.id,
           qty: item.qty,
@@ -207,9 +230,7 @@ export default function PesananPage() {
       setBerhasil(`Pesanan berhasil dibuat! ID Pesanan: ${data}`);
 
       // Kosongkan form
-      setNama("");
-      setTelepon("");
-      setMetodePembayaran("");
+      setForm(formKosong);
 
       // Perbarui riwayat agar pesanan terbaru langsung muncul
       await ambilRiwayat();
@@ -310,53 +331,60 @@ export default function PesananPage() {
             Form Checkout
           </h2>
 
-          <form onSubmit={handleCheckout} className="space-y-5">
+          <form onSubmit={handleCheckout} noValidate className="space-y-5">
             <div>
-              <label className="mb-2 block font-medium">
+              <label htmlFor="checkout-nama" className="mb-2 block font-medium">
                 Nama Lengkap
               </label>
 
               <input
+                id="checkout-nama"
+                name="nama"
                 type="text"
-                value={nama}
-                onChange={(e) => setNama(e.target.value)}
+                value={form.nama}
+                onChange={ubah}
+                maxLength={NAMA_MAKS}
                 placeholder="Masukkan nama lengkap"
                 className="w-full rounded-lg border p-3"
-                required
               />
+              {errors.nama && <p className="mt-1 text-sm text-red-600">{errors.nama}</p>}
             </div>
 
             <div>
-              <label className="mb-2 block font-medium">
+              <label htmlFor="checkout-telepon" className="mb-2 block font-medium">
                 Nomor Telepon
               </label>
 
               <input
+                id="checkout-telepon"
+                name="telepon"
                 type="tel"
-                value={telepon}
-                onChange={(e) => setTelepon(e.target.value)}
+                value={form.telepon}
+                onChange={ubah}
                 placeholder="Contoh: 081234567890"
                 className="w-full rounded-lg border p-3"
-                required
               />
+              {errors.telepon && <p className="mt-1 text-sm text-red-600">{errors.telepon}</p>}
             </div>
 
             <div>
-              <label className="mb-2 block font-medium">
+              <label htmlFor="checkout-metode" className="mb-2 block font-medium">
                 Metode Pembayaran
               </label>
 
               <select
-                value={metodePembayaran}
-                onChange={(e) => setMetodePembayaran(e.target.value)}
+                id="checkout-metode"
+                name="metode"
+                value={form.metode}
+                onChange={ubah}
                 className="w-full rounded-lg border p-3"
-                required
               >
                 <option value="">Pilih metode pembayaran</option>
-                <option value="Transfer Bank">Transfer Bank</option>
-                <option value="E-Wallet">E-Wallet</option>
-                <option value="COD">COD</option>
+                {METODE.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
               </select>
+              {errors.metode && <p className="mt-1 text-sm text-red-600">{errors.metode}</p>}
             </div>
 
             {error && (
