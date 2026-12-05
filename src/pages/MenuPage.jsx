@@ -5,6 +5,8 @@ import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 
 const JUMLAH_AWAL = 4;
+const HARGA_MAKS = 1000000; // kolom harga bertipe integer; batas wajar harga satu menu
+const DESKRIPSI_MAKS = 300;
 
 const FORM_KOSONG = {
   nama: "",
@@ -13,6 +15,14 @@ const FORM_KOSONG = {
   gambar: "",
   deskripsi: "",
 };
+
+// Pesan error Supabase tidak ditampilkan mentah; kode Postgres diterjemahkan
+function terjemahkan(error) {
+  if (error.code === "23514") return "Data menu tidak memenuhi aturan (nama 2-100 karakter, harga lebih dari 0).";
+  if (error.code === "23503") return "Kategori tidak ditemukan. Muat ulang halaman.";
+  if (error.code === "42501") return "Anda tidak punya izin untuk mengubah menu.";
+  return "Gagal menyimpan menu. Coba lagi.";
+}
 
 function ambilAcak(daftar, jumlah) {
   const salinan = [...daftar];
@@ -62,10 +72,7 @@ function MenuPage() {
     ]);
 
     if (hasilMenu.error || hasilKategori.error) {
-      setError(
-        hasilMenu.error?.message ||
-        hasilKategori.error?.message
-      );
+      setError("Gagal mengambil data menu. Coba muat ulang halaman.");
       setLoading(false);
       return;
     }
@@ -154,6 +161,8 @@ function MenuPage() {
       harga <= 0
     ) {
       kesalahan.harga = "Harga harus berupa angka positif.";
+    } else if (harga > HARGA_MAKS) {
+      kesalahan.harga = "Harga maksimal Rp1.000.000.";
     }
 
     if (
@@ -176,6 +185,10 @@ function MenuPage() {
       }
     } catch {
       kesalahan.gambar = "Masukkan URL gambar yang valid.";
+    }
+
+    if (form.deskripsi.trim().length > DESKRIPSI_MAKS) {
+      kesalahan.deskripsi = `Deskripsi maksimal ${DESKRIPSI_MAKS} karakter.`;
     }
 
     setErrors(kesalahan);
@@ -235,17 +248,25 @@ function MenuPage() {
       hasil = await supabase
         .from("menus")
         .update(dataMenu)
-        .eq("id", sedangEdit);
+        .eq("id", sedangEdit)
+        .select();
     } else {
       hasil = await supabase
         .from("menus")
-        .insert([dataMenu]);
+        .insert([dataMenu])
+        .select();
     }
 
     setMenyimpan(false);
 
     if (hasil.error) {
-      setPesan(`Gagal menyimpan menu: ${hasil.error.message}`);
+      setPesan(terjemahkan(hasil.error));
+      return;
+    }
+
+    // RLS yang menolak tidak memberi error, hanya 0 baris
+    if (!hasil.data || hasil.data.length === 0) {
+      setPesan("Menu tidak tersimpan. Pastikan akun Anda admin.");
       return;
     }
 
@@ -268,10 +289,11 @@ function MenuPage() {
 
     setPesan("");
 
-    const { error: errorHapus } = await supabase
+    const { data: dataHapus, error: errorHapus } = await supabase
       .from("menus")
       .delete()
-      .eq("id", menu.id);
+      .eq("id", menu.id)
+      .select();
 
     if (errorHapus) {
       // 23503 = foreign key: menu sudah dipakai di order_items (ON DELETE RESTRICT)
@@ -280,6 +302,11 @@ function MenuPage() {
           ? `Menu "${menu.nama}" tidak bisa dihapus karena sudah tercatat di riwayat pesanan.`
           : "Gagal menghapus menu. Coba lagi."
       );
+      return;
+    }
+
+    if (!dataHapus || dataHapus.length === 0) {
+      setPesan("Menu tidak terhapus. Pastikan akun Anda admin.");
       return;
     }
 
@@ -333,10 +360,11 @@ function MenuPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="mb-1 block font-semibold">
+              <label htmlFor="menu-nama" className="mb-1 block font-semibold">
                 Nama Menu
               </label>
               <input
+                id="menu-nama"
                 type="text"
                 name="nama"
                 value={form.nama}
@@ -353,15 +381,17 @@ function MenuPage() {
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold">
+              <label htmlFor="menu-harga" className="mb-1 block font-semibold">
                 Harga
               </label>
               <input
+                id="menu-harga"
                 type="number"
                 name="harga"
                 value={form.harga}
                 onChange={ubahForm}
                 min="1"
+                max={HARGA_MAKS}
                 step="1"
                 className="w-full rounded-lg border p-3"
                 placeholder="Masukkan harga"
@@ -374,10 +404,11 @@ function MenuPage() {
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold">
+              <label htmlFor="menu-kategori" className="mb-1 block font-semibold">
                 Kategori
               </label>
               <select
+                id="menu-kategori"
                 name="category_id"
                 value={form.category_id}
                 onChange={ubahForm}
@@ -398,10 +429,11 @@ function MenuPage() {
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold">
+              <label htmlFor="menu-gambar" className="mb-1 block font-semibold">
                 URL Gambar
               </label>
               <input
+                id="menu-gambar"
                 type="url"
                 name="gambar"
                 value={form.gambar}
@@ -417,10 +449,11 @@ function MenuPage() {
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold">
-                Deskripsi
+              <label htmlFor="menu-deskripsi" className="mb-1 block font-semibold">
+                Deskripsi (opsional, {form.deskripsi.trim().length}/{DESKRIPSI_MAKS})
               </label>
               <textarea
+                id="menu-deskripsi"
                 name="deskripsi"
                 value={form.deskripsi}
                 onChange={ubahForm}
@@ -428,6 +461,11 @@ function MenuPage() {
                 className="w-full rounded-lg border p-3"
                 placeholder="Masukkan deskripsi"
               />
+              {errors.deskripsi && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.deskripsi}
+                </p>
+              )}
             </div>
           </div>
 
@@ -487,7 +525,7 @@ function MenuPage() {
 
       {error && (
         <p className="mt-10 text-center text-red-600">
-          Gagal mengambil data menu: {error}
+          {error}
         </p>
       )}
 
