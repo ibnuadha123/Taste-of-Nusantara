@@ -1,10 +1,22 @@
 
 import { createContext, useContext, useState } from "react";
+import { useAuth } from "./AuthContext";
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
+
+  // Kosongkan keranjang saat pengguna keluar atau berganti akun, supaya akun lain
+  // di browser yang sama tidak melihat keranjang sebelumnya. Tamu yang baru login
+  // (sebelumnya null) tetap memegang keranjangnya.
+  const { user } = useAuth();
+  const idPengguna = user?.id ?? null;
+  const [pemilikKeranjang, setPemilikKeranjang] = useState(idPengguna);
+  if (pemilikKeranjang !== idPengguna) {
+    if (pemilikKeranjang !== null) setCart([]);
+    setPemilikKeranjang(idPengguna);
+  }
 
   // Menambahkan menu ke keranjang
   function tambahKeranjang(menu) {
