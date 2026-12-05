@@ -90,10 +90,11 @@ export default function PesananPage() {
   // Warna status pesanan
   function warnaStatus(status) {
     const warna = {
-      menunggu: "bg-yellow-100 text-yellow-700",
-      diproses: "bg-blue-100 text-blue-700",
-      selesai: "bg-green-100 text-green-700",
-      dibatalkan: "bg-red-100 text-red-700",
+      // sama dengan warna status di halaman Reservasi
+      menunggu: "bg-yellow-100 text-yellow-800",
+      diproses: "bg-blue-100 text-blue-800",
+      selesai: "bg-green-100 text-green-800",
+      dibatalkan: "bg-gray-200 text-gray-600",
     };
 
     return warna[status] || "bg-gray-100 text-gray-700";
@@ -242,297 +243,210 @@ export default function PesananPage() {
     }
   }
 
+  // Kelas yang sama dengan halaman Reservasi
+  const input = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2";
+  const label = "mb-1 block text-sm font-medium";
+  const salah = "mt-1 text-sm text-red-600";
+  const tombolKecil = "rounded-lg border px-3 py-1 text-sm font-medium disabled:opacity-60";
+
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="mx-auto max-w-5xl">
+    <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <h1 className="text-center text-3xl font-bold text-nusa-merah">Pesanan Saya</h1>
+      <div className="garis-judul"></div>
+      <p className="mt-4 text-center text-sm">
+        Periksa keranjang, lakukan checkout, dan lihat riwayat pesanan.
+      </p>
 
-        <h1 className="mb-2 text-3xl font-bold text-gray-800">
-          Pesanan Saya
-        </h1>
+      {/* KERANJANG */}
+      <div className="mt-8 rounded-xl bg-white p-4 shadow-md sm:p-6">
+        <h2 className="mb-4 font-judul text-xl font-bold">Keranjang Belanja</h2>
 
-        <p className="mb-8 text-gray-500">
-          Periksa keranjang, lakukan checkout, dan lihat riwayat pesanan.
-        </p>
-
-        {/* KERANJANG */}
-        <div className="mb-8 rounded-xl bg-white p-6 shadow">
-          <h2 className="mb-5 text-xl font-bold text-gray-800">
-            Keranjang Belanja
-          </h2>
-
-          {cart.length === 0 ? (
-            <p className="text-gray-500">
-              Keranjang kamu masih kosong.
-            </p>
-          ) : (
-            <div className="space-y-5">
-              {cart.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-4 border-b pb-5"
-                >
-                  <div>
-                    <h3 className="font-semibold text-gray-800">
-                      {item.nama}
-                    </h3>
-
-                    <p className="text-sm text-gray-500">
-                      {formatRupiah(item.harga)}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => kurangiKeranjang(item.id)}
-                      className="rounded bg-gray-200 px-3 py-1 font-bold"
-                    >
-                      -
-                    </button>
-
-                    <span className="font-semibold">
-                      {item.qty}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => tambahKeranjang(item)}
-                      className="rounded bg-gray-200 px-3 py-1 font-bold"
-                    >
-                      +
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => hapusKeranjang(item.id)}
-                      className="rounded bg-red-100 px-3 py-1 text-red-600"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-
-                  <p className="w-full text-right font-semibold text-gray-700">
-                    Subtotal: {formatRupiah(item.harga * item.qty)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-6 flex justify-between text-lg font-bold">
-            <span>Total Pembayaran</span>
-            <span>{formatRupiah(totalHarga)}</span>
-          </div>
-        </div>
-
-        {/* FORM CHECKOUT */}
-        <div className="mb-10 rounded-xl bg-white p-6 shadow">
-          <h2 className="mb-5 text-xl font-bold text-gray-800">
-            Form Checkout
-          </h2>
-
-          <form onSubmit={handleCheckout} noValidate className="space-y-5">
-            <div>
-              <label htmlFor="checkout-nama" className="mb-2 block font-medium">
-                Nama Lengkap
-              </label>
-
-              <input
-                id="checkout-nama"
-                name="nama"
-                type="text"
-                value={form.nama}
-                onChange={ubah}
-                maxLength={NAMA_MAKS}
-                placeholder="Masukkan nama lengkap"
-                className="w-full rounded-lg border p-3"
-              />
-              {errors.nama && <p className="mt-1 text-sm text-red-600">{errors.nama}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="checkout-telepon" className="mb-2 block font-medium">
-                Nomor Telepon
-              </label>
-
-              <input
-                id="checkout-telepon"
-                name="telepon"
-                type="tel"
-                value={form.telepon}
-                onChange={ubah}
-                placeholder="Contoh: 081234567890"
-                className="w-full rounded-lg border p-3"
-              />
-              {errors.telepon && <p className="mt-1 text-sm text-red-600">{errors.telepon}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="checkout-metode" className="mb-2 block font-medium">
-                Metode Pembayaran
-              </label>
-
-              <select
-                id="checkout-metode"
-                name="metode"
-                value={form.metode}
-                onChange={ubah}
-                className="w-full rounded-lg border p-3"
+        {cart.length === 0 ? (
+          <p className="text-sm">Keranjang kamu masih kosong.</p>
+        ) : (
+          <ul className="space-y-4">
+            {cart.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4"
               >
-                <option value="">Pilih metode pembayaran</option>
-                {METODE.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-              {errors.metode && <p className="mt-1 text-sm text-red-600">{errors.metode}</p>}
-            </div>
-
-            {error && (
-              <div className="rounded-lg bg-red-100 p-3 text-red-700">
-                {error}
-              </div>
-            )}
-
-            {berhasil && (
-              <div className="rounded-lg bg-green-100 p-3 text-green-700">
-                {berhasil}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading || cart.length === 0}
-              className="w-full rounded-lg bg-orange-600 py-3 font-bold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Memproses Pesanan..." : "Buat Pesanan"}
-            </button>
-          </form>
-        </div>
-
-        {/* RIWAYAT PESANAN */}
-        <div className="rounded-xl bg-white p-6 shadow">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-800">
-                Riwayat Pesanan
-              </h2>
-
-              <p className="mt-1 text-gray-500">
-                Daftar pesanan yang pernah kamu buat.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={ambilRiwayat}
-              disabled={loadingRiwayat}
-              className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-300"
-            >
-              {loadingRiwayat ? "Memuat..." : "Muat Ulang"}
-            </button>
-          </div>
-
-          {loadingRiwayat && (
-            <p className="text-gray-500">
-              Memuat riwayat pesanan...
-            </p>
-          )}
-
-          {errorRiwayat && (
-            <div className="rounded-lg bg-red-100 p-3 text-red-700">
-              {errorRiwayat}
-            </div>
-          )}
-
-          {!loadingRiwayat &&
-            !errorRiwayat &&
-            pesanan.length === 0 && (
-              <p className="text-gray-500">
-                Kamu belum memiliki riwayat pesanan.
-              </p>
-            )}
-
-          {!loadingRiwayat && pesanan.length > 0 && (
-            <div className="space-y-5">
-              {pesanan.map((order) => (
-                <div
-                  key={order.id}
-                  className="rounded-lg border border-gray-200 p-5"
-                >
-                  <div className="flex flex-wrap justify-between gap-3">
-                    <div>
-                      <h3 className="font-bold text-gray-800">
-                        Pesanan #{order.id}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-gray-500">
-                        {formatTanggal(order.created_at)}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`h-fit rounded-full px-3 py-1 text-sm font-semibold ${warnaStatus(
-                        order.status
-                      )}`}
-                    >
-                      {order.status}
-                    </span>
-                  </div>
-
-                  <div className="my-4 border-t border-gray-200" />
-
-                  <h4 className="mb-3 font-semibold text-gray-700">
-                    Detail Menu
-                  </h4>
-
-                  {order.items.length === 0 ? (
-                    <p className="text-sm text-gray-500">
-                      Detail menu tidak ditemukan.
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {order.items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex justify-between gap-3 text-sm"
-                        >
-                          <div>
-                            <p className="font-medium text-gray-800">
-                              {item.nama_menu}
-                            </p>
-
-                            <p className="text-gray-500">
-                              {item.qty} x{" "}
-                              {formatRupiah(item.harga_satuan)}
-                            </p>
-                          </div>
-
-                          <p className="font-medium text-gray-700">
-                            {formatRupiah(
-                              item.qty * item.harga_satuan
-                            )}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="mt-4 flex justify-between border-t pt-4">
-                    <span className="font-semibold text-gray-700">
-                      Total Pembayaran
-                    </span>
-
-                    <span className="font-bold text-orange-600">
-                      {formatRupiah(order.total)}
-                    </span>
-                  </div>
+                <div>
+                  <h3 className="font-semibold">{item.nama}</h3>
+                  <p className="text-sm text-gray-600">{formatRupiah(item.harga)}</p>
                 </div>
-              ))}
-            </div>
-          )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => kurangiKeranjang(item.id)}
+                    aria-label={`Kurangi ${item.nama}`}
+                    className="h-8 w-8 rounded-full border border-nusa-emas font-bold hover:bg-nusa-emas"
+                  >
+                    -
+                  </button>
+                  <span className="w-6 text-center font-semibold">{item.qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => tambahKeranjang(item)}
+                    aria-label={`Tambah ${item.nama}`}
+                    className="h-8 w-8 rounded-full border border-nusa-emas font-bold hover:bg-nusa-emas"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => hapusKeranjang(item.id)}
+                    className={`${tombolKecil} ml-2 border-red-600 text-red-600`}
+                  >
+                    Hapus
+                  </button>
+                </div>
+
+                <p className="w-full text-right text-sm font-semibold">
+                  Subtotal: {formatRupiah(item.harga * item.qty)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-4 flex justify-between text-lg font-bold">
+          <span>Total Pembayaran</span>
+          <span className="text-nusa-merah">{formatRupiah(totalHarga)}</span>
+        </div>
+      </div>
+
+      {/* FORM CHECKOUT */}
+      <form
+        onSubmit={handleCheckout}
+        noValidate
+        className="mt-8 space-y-4 rounded-xl bg-white p-4 shadow-md sm:p-6"
+      >
+        <h2 className="font-judul text-xl font-bold">Form Checkout</h2>
+
+        <div>
+          <label htmlFor="checkout-nama" className={label}>Nama lengkap</label>
+          <input
+            id="checkout-nama"
+            name="nama"
+            type="text"
+            value={form.nama}
+            onChange={ubah}
+            maxLength={NAMA_MAKS}
+            placeholder="Masukkan nama lengkap"
+            className={input}
+          />
+          {errors.nama && <p className={salah}>{errors.nama}</p>}
         </div>
 
+        <div>
+          <label htmlFor="checkout-telepon" className={label}>Nomor telepon</label>
+          <input
+            id="checkout-telepon"
+            name="telepon"
+            type="tel"
+            value={form.telepon}
+            onChange={ubah}
+            placeholder="Contoh: 081234567890"
+            className={input}
+          />
+          {errors.telepon && <p className={salah}>{errors.telepon}</p>}
+        </div>
+
+        <div>
+          <label htmlFor="checkout-metode" className={label}>Metode pembayaran</label>
+          <select
+            id="checkout-metode"
+            name="metode"
+            value={form.metode}
+            onChange={ubah}
+            className={input}
+          >
+            <option value="">Pilih metode pembayaran</option>
+            {METODE.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+          {errors.metode && <p className={salah}>{errors.metode}</p>}
+        </div>
+
+        {error && <p className={salah}>{error}</p>}
+        {berhasil && <p className="text-sm text-green-700">{berhasil}</p>}
+
+        <button
+          type="submit"
+          disabled={loading || cart.length === 0}
+          className="w-full rounded-lg bg-nusa-merah py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Memproses Pesanan..." : "Buat Pesanan"}
+        </button>
+      </form>
+
+      {/* RIWAYAT PESANAN */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-judul text-xl font-bold">Riwayat Pesanan</h2>
+        <button
+          type="button"
+          onClick={ambilRiwayat}
+          disabled={loadingRiwayat}
+          className={`${tombolKecil} border-nusa-emas`}
+        >
+          {loadingRiwayat ? "Memuat..." : "Muat Ulang"}
+        </button>
       </div>
-    </div>
+
+      {loadingRiwayat && <p className="mt-4 text-sm">Memuat riwayat pesanan...</p>}
+      {errorRiwayat && <p className="mt-4 text-sm text-red-600">{errorRiwayat}</p>}
+      {!loadingRiwayat && !errorRiwayat && pesanan.length === 0 && (
+        <p className="mt-4 text-sm">Kamu belum memiliki riwayat pesanan.</p>
+      )}
+
+      {!loadingRiwayat && pesanan.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {pesanan.map((order) => (
+            <li key={order.id} className="rounded-xl border border-gray-200 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold">Pesanan #{order.id}</h3>
+                  <p className="text-sm text-gray-600">{formatTanggal(order.created_at)}</p>
+                </div>
+                <span
+                  className={`w-fit rounded-full px-3 py-1 text-xs font-semibold capitalize ${warnaStatus(
+                    order.status
+                  )}`}
+                >
+                  {order.status}
+                </span>
+              </div>
+
+              <h4 className="mt-3 text-sm font-semibold">Detail Menu</h4>
+
+              {order.items.length === 0 ? (
+                <p className="mt-1 text-sm text-gray-600">Detail menu tidak ditemukan.</p>
+              ) : (
+                <ul className="mt-1 space-y-1 text-sm">
+                  {order.items.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-3">
+                      <span>
+                        {item.nama_menu}{" "}
+                        <span className="text-gray-600">
+                          ({item.qty} x {formatRupiah(item.harga_satuan)})
+                        </span>
+                      </span>
+                      <span>{formatRupiah(item.qty * item.harga_satuan)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mt-3 flex justify-between border-t border-gray-200 pt-3">
+                <span className="font-semibold">Total Pembayaran</span>
+                <span className="font-bold text-nusa-merah">{formatRupiah(order.total)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
