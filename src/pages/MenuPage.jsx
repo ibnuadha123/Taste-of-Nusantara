@@ -14,6 +14,14 @@ const FORM_KOSONG = {
   deskripsi: "",
 };
 
+// Pesan error Supabase tidak ditampilkan mentah; kode Postgres diterjemahkan
+function terjemahkan(error) {
+  if (error.code === "23514") return "Data menu tidak memenuhi aturan (nama 2-100 karakter, harga lebih dari 0).";
+  if (error.code === "23503") return "Kategori tidak ditemukan. Muat ulang halaman.";
+  if (error.code === "42501") return "Anda tidak punya izin untuk mengubah menu.";
+  return "Gagal menyimpan menu. Coba lagi.";
+}
+
 function ambilAcak(daftar, jumlah) {
   const salinan = [...daftar];
 
@@ -62,10 +70,7 @@ function MenuPage() {
     ]);
 
     if (hasilMenu.error || hasilKategori.error) {
-      setError(
-        hasilMenu.error?.message ||
-        hasilKategori.error?.message
-      );
+      setError("Gagal mengambil data menu. Coba muat ulang halaman.");
       setLoading(false);
       return;
     }
@@ -235,17 +240,25 @@ function MenuPage() {
       hasil = await supabase
         .from("menus")
         .update(dataMenu)
-        .eq("id", sedangEdit);
+        .eq("id", sedangEdit)
+        .select();
     } else {
       hasil = await supabase
         .from("menus")
-        .insert([dataMenu]);
+        .insert([dataMenu])
+        .select();
     }
 
     setMenyimpan(false);
 
     if (hasil.error) {
-      setPesan(`Gagal menyimpan menu: ${hasil.error.message}`);
+      setPesan(terjemahkan(hasil.error));
+      return;
+    }
+
+    // RLS yang menolak tidak memberi error, hanya 0 baris
+    if (!hasil.data || hasil.data.length === 0) {
+      setPesan("Menu tidak tersimpan. Pastikan akun Anda admin.");
       return;
     }
 
@@ -268,10 +281,11 @@ function MenuPage() {
 
     setPesan("");
 
-    const { error: errorHapus } = await supabase
+    const { data: dataHapus, error: errorHapus } = await supabase
       .from("menus")
       .delete()
-      .eq("id", menu.id);
+      .eq("id", menu.id)
+      .select();
 
     if (errorHapus) {
       // 23503 = foreign key: menu sudah dipakai di order_items (ON DELETE RESTRICT)
@@ -280,6 +294,11 @@ function MenuPage() {
           ? `Menu "${menu.nama}" tidak bisa dihapus karena sudah tercatat di riwayat pesanan.`
           : "Gagal menghapus menu. Coba lagi."
       );
+      return;
+    }
+
+    if (!dataHapus || dataHapus.length === 0) {
+      setPesan("Menu tidak terhapus. Pastikan akun Anda admin.");
       return;
     }
 
@@ -487,7 +506,7 @@ function MenuPage() {
 
       {error && (
         <p className="mt-10 text-center text-red-600">
-          Gagal mengambil data menu: {error}
+          {error}
         </p>
       )}
 
