@@ -54,6 +54,13 @@ function MenuPage() {
   const [formTerbuka, setFormTerbuka] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
   const [pesan, setPesan] = useState("");
+  // Pesan hasil "Tambah ke Keranjang", ditampilkan di kartu menu yang diklik
+  const [infoKeranjang, setInfoKeranjang] = useState(null);
+
+  function klikTambahKeranjang(menu) {
+    const hasil = tambahKeranjang(menu);
+    setInfoKeranjang({ id: menu.id, ...hasil });
+  }
 
   async function muatData() {
     setLoading(true);
@@ -570,11 +577,22 @@ function MenuPage() {
 
                     <button
                       type="button"
-                      onClick={() => tambahKeranjang(menu)}
+                      onClick={() => klikTambahKeranjang(menu)}
                       className="mt-4 w-full rounded-full bg-nusa-cokelat px-4 py-2 font-semibold text-nusa-krem transition hover:bg-nusa-merah"
                     >
                       Tambah ke Keranjang
                     </button>
+
+                    {infoKeranjang?.id === menu.id && (
+                      <p
+                        role="status"
+                        className={`mt-2 text-center text-sm ${
+                          infoKeranjang.ok ? "text-green-700" : "text-red-600"
+                        }`}
+                      >
+                        {infoKeranjang.pesan}
+                      </p>
+                    )}
 
                     {isAdmin && (
                       <div className="mt-3 flex gap-2">

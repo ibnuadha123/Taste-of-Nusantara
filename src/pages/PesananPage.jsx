@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabaseClient";
 function terjemahkan(error) {
   // P0001 = RAISE EXCEPTION dari fungsi create_order; pesannya kita tulis sendiri (bahasa Indonesia)
   if (error.code === "P0001") return error.message;
-  if (error.code === "23514") return "Data pesanan tidak valid. Periksa nama dan nomor telepon.";
+  if (error.code === "23514") return "Data pesanan tidak valid. Periksa nama, nomor telepon, dan jumlah porsi.";
   if (error.code === "42501") return "Sesi Anda berakhir. Silakan masuk ulang.";
   return "Terjadi kesalahan saat membuat pesanan. Coba lagi.";
 }
@@ -48,7 +48,21 @@ export default function PesananPage() {
     kurangiKeranjang,
     hapusKeranjang,
     totalHarga,
+    QTY_MAKS,
   } = useCart();
+
+  // Pesan bila menu ditolak saat ditambah (mis. sudah mencapai batas porsi)
+  const [errorKeranjang, setErrorKeranjang] = useState("");
+
+  function klikTambah(item) {
+    const hasil = tambahKeranjang(item);
+    setErrorKeranjang(hasil.ok ? "" : hasil.pesan);
+  }
+
+  function klikKurang(item) {
+    kurangiKeranjang(item.id);
+    setErrorKeranjang("");
+  }
 
   // State checkout
   const [form, setForm] = useState(formKosong);
@@ -204,6 +218,15 @@ export default function PesananPage() {
       return;
     }
 
+    // Lapis React untuk CHECK qty 1-50 di order_items
+    const melebihi = cart.find(
+      (item) => !Number.isInteger(item.qty) || item.qty < 1 || item.qty > QTY_MAKS
+    );
+    if (melebihi) {
+      setError(`Jumlah ${melebihi.nama} harus 1-${QTY_MAKS} porsi.`);
+      return;
+    }
+
     const err = validasi(form);
     setErrors(err);
     if (Object.keys(err).length > 0) return;
@@ -278,7 +301,7 @@ export default function PesananPage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => kurangiKeranjang(item.id)}
+                    onClick={() => klikKurang(item)}
                     aria-label={`Kurangi ${item.nama}`}
                     className="h-8 w-8 rounded-full border border-nusa-emas font-bold hover:bg-nusa-emas"
                   >
@@ -287,9 +310,11 @@ export default function PesananPage() {
                   <span className="w-6 text-center font-semibold">{item.qty}</span>
                   <button
                     type="button"
-                    onClick={() => tambahKeranjang(item)}
+                    onClick={() => klikTambah(item)}
+                    disabled={item.qty >= QTY_MAKS}
                     aria-label={`Tambah ${item.nama}`}
-                    className="h-8 w-8 rounded-full border border-nusa-emas font-bold hover:bg-nusa-emas"
+                    title={item.qty >= QTY_MAKS ? `Maksimal ${QTY_MAKS} porsi` : undefined}
+                    className="h-8 w-8 rounded-full border border-nusa-emas font-bold hover:bg-nusa-emas disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                   >
                     +
                   </button>
@@ -309,6 +334,8 @@ export default function PesananPage() {
             ))}
           </ul>
         )}
+
+        {errorKeranjang && <p className="mt-3 text-sm text-red-600">{errorKeranjang}</p>}
 
         <div className="mt-4 flex justify-between text-lg font-bold">
           <span>Total Pembayaran</span>
