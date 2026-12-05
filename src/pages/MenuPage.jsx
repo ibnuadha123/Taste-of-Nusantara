@@ -274,7 +274,12 @@ function MenuPage() {
       .eq("id", menu.id);
 
     if (errorHapus) {
-      setPesan(`Gagal menghapus menu: ${errorHapus.message}`);
+      // 23503 = foreign key: menu sudah dipakai di order_items (ON DELETE RESTRICT)
+      setPesan(
+        errorHapus.code === "23503"
+          ? `Menu "${menu.nama}" tidak bisa dihapus karena sudah tercatat di riwayat pesanan.`
+          : "Gagal menghapus menu. Coba lagi."
+      );
       return;
     }
 
