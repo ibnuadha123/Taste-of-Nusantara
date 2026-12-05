@@ -29,8 +29,21 @@ function Navbar() {
     setAdminTerbuka(false);
   }
 
+  const [sedangKeluar, setSedangKeluar] = useState(false);
+
+  // Minta konfirmasi, cegah klik ganda, dan tangani kegagalan signOut
   async function keluar() {
-    await signOut();
+    if (sedangKeluar) return;
+    if (!window.confirm("Yakin ingin keluar dari akun?")) return;
+
+    setSedangKeluar(true);
+    const { error } = await signOut();
+    setSedangKeluar(false);
+
+    if (error) {
+      window.alert("Gagal keluar. Periksa koneksi internet lalu coba lagi.");
+      return;
+    }
     tutupMenu();
     navigate("/");
   }
@@ -121,9 +134,10 @@ function Navbar() {
                   <button
                     type="button"
                     onClick={keluar}
-                    className="rounded border border-nusa-emas px-3 py-1 text-sm hover:bg-nusa-emas hover:text-nusa-cokelat"
+                    disabled={sedangKeluar}
+                    className="rounded border border-nusa-emas px-3 py-1 text-sm hover:bg-nusa-emas hover:text-nusa-cokelat disabled:opacity-60"
                   >
-                    Keluar
+                    {sedangKeluar ? "Keluar..." : "Keluar"}
                   </button>
                 </li>
               </>
