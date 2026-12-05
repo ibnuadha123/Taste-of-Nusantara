@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const daftarLink = [
@@ -10,14 +10,28 @@ const daftarLink = [
   { nama: "Galeri", path: "/galeri" },
 ];
 
+// Halaman khusus admin (route <ProtectedRoute adminOnly /> di App.jsx)
+const linkAdmin = [
+  { nama: "Pesanan", path: "/admin/pesanan" },
+  { nama: "Reservasi", path: "/admin/reservasi" },
+  { nama: "Galeri", path: "/admin/galeri" },
+];
+
 function Navbar() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const [adminTerbuka, setAdminTerbuka] = useState(false);
   const { user, profile, loading, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  function tutupMenu() {
+    setMenuTerbuka(false);
+    setAdminTerbuka(false);
+  }
 
   async function keluar() {
     await signOut();
-    setMenuTerbuka(false);
+    tutupMenu();
     navigate("/");
   }
 
@@ -57,7 +71,7 @@ function Navbar() {
             <li key={link.path}>
               <NavLink
                 to={link.path}
-                onClick={() => setMenuTerbuka(false)}
+                onClick={tutupMenu}
                 className={kelasLink}
               >
                 {link.nama}
@@ -66,14 +80,28 @@ function Navbar() {
           ))}
 
           {isAdmin && (
-            <li>
-              <NavLink
-                to="/admin/reservasi"
-                onClick={() => setMenuTerbuka(false)}
-                className={kelasLink}
+            <li className="relative">
+              <button
+                type="button"
+                onClick={() => setAdminTerbuka(!adminTerbuka)}
+                aria-expanded={adminTerbuka}
+                className={`font-medium hover:text-nusa-emas ${
+                  pathname.startsWith("/admin") ? "text-nusa-emas" : ""
+                }`}
               >
-                Kelola Reservasi
-              </NavLink>
+                Kelola ▾
+              </button>
+              {adminTerbuka && (
+                <ul className="mt-2 flex flex-col gap-2 pl-4 md:absolute md:right-0 md:top-full md:mt-3 md:w-40 md:rounded-lg md:bg-nusa-cokelat md:p-3 md:shadow-md">
+                  {linkAdmin.map((link) => (
+                    <li key={link.path}>
+                      <NavLink to={link.path} onClick={tutupMenu} className={kelasLink}>
+                        {link.nama}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           )}
 
@@ -83,7 +111,7 @@ function Navbar() {
                 <li>
                   <NavLink
                     to="/profil"
-                    onClick={() => setMenuTerbuka(false)}
+                    onClick={tutupMenu}
                     className="text-nusa-emas hover:underline"
                   >
                     Halo, {profile?.nama || user.email}
@@ -104,7 +132,7 @@ function Navbar() {
                 <li>
                   <NavLink
                     to="/login"
-                    onClick={() => setMenuTerbuka(false)}
+                    onClick={tutupMenu}
                     className={kelasLink}
                   >
                     Masuk
@@ -113,7 +141,7 @@ function Navbar() {
                 <li>
                   <NavLink
                     to="/register"
-                    onClick={() => setMenuTerbuka(false)}
+                    onClick={tutupMenu}
                     className="rounded bg-nusa-emas px-3 py-1 text-sm font-semibold text-nusa-cokelat"
                   >
                     Daftar
