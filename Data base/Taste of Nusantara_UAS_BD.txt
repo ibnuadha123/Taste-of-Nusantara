@@ -1,48 +1,38 @@
-================================================================================
-TASTE OF NUSANTARA - UAS BASIS DATA (BD 3, 4, 5)
-Rancangan Isi Dashboard Admin
-Semester Ganjil T.A. 2026/2027
-================================================================================
-
-Kelompok:
-1. Adinda Egia Rehulina Pelawi
-2. Hafifuddin
-3. Ezer Nicholas Purba
-4. Naufal Rasyiq Dziqri Simanjuntak
-5. Ibnu Ad'ha
-
-Backend : Supabase (PostgreSQL)
-Tabel   : categories, menus (master), orders (transaksi), order_items,
-          reservations, gallery, profiles
-
-Data dummy:
-- Tabel master menus       : 30 baris
-- Kategori (categories)    : 3 baris (Hidangan Utama, Hidangan Penutup, Minuman)
-- Tabel transaksi orders   : 92 baris, 1 Oktober - 3 Desember 2026
-                             (Oktober, November, Desember)
-- Status pesanan           : menunggu, diproses, selesai, dibatalkan
-
-Istilah yang dipakai di semua query:
-- Omzet     = jumlah total pesanan berstatus 'selesai' (uang yang sudah pasti masuk).
-- Penjualan = jumlah total pesanan yang TIDAK dibatalkan (termasuk yang masih
-              menunggu/diproses).
-- Pelanggan dikenali dari kolom customer_name, karena data dummy tidak terhubung
-  ke akun login.
-
-Catatan: hasil di bawah diambil pada 5 Desember 2026. Query yang memakai NOW()
-(Q1, Q2, Q3, Q4, Q7, Q9, Q10) menghitung relatif terhadap waktu dijalankan,
-sehingga angkanya bisa sedikit berbeda saat presentasi.
+-- ====================================================================================
+-- UAS BASIS DATA
+-- ====================================================================================
+-- Judul Proyek : Taste of Nusantara
+-- Lab          : 3 & 4
+-- Anggota      : (NIM | Nama Lengkap)
+--   1. 251401143 | Adinda Egia Rehulina Pelawi
+--   2. 251401140 | Hafifuddin
+--   3. 251401062 | Ezer Nicholas Purba
+--   4. 251401002 | Naufal Rasyiq Dziqri Simanjuntak
+--   5. 251401116 | Ibnu Ad'ha Hasibuan (Ketua)
+-- ====================================================================================
+-- PETUNJUK
+--   - Minimal 10 query: OVERVIEW minimal 3, komponen lain minimal 1.
+--   - QUERY 8 sampai 10 bebas: isi komponennya sendiri sesuai kebutuhan website.
+--   - Ganti semua tanda [ ... ], termasuk teks contohnya.
+--   - HASIL diisi dengan output query, maksimal 10 baris pertama.
+--   - Query lebih dari 10 ditulis setelah QUERY 10 (lihat bagian paling bawah).
+-- ====================================================================================
+-- Catatan kelompok:
+--   - Backend Supabase (PostgreSQL). Hasil diambil 5 Desember 2026.
+--   - Omzet     = total pesanan berstatus 'selesai'.
+--     Penjualan = total pesanan yang tidak dibatalkan (termasuk menunggu/diproses).
+--   - Query yang memakai NOW() (1, 2, 3, 4, 7, 8, 10) dihitung relatif terhadap waktu
+--     dijalankan, sehingga angkanya bisa sedikit berbeda saat presentasi.
+-- ====================================================================================
 
 
-================================================================================
-Q1. [OVERVIEW] Ringkasan Penjualan Bulan Berjalan
-================================================================================
-Masalah yang dijawab:
-Berapa pesanan yang masuk bulan ini, berapa yang sudah selesai, berapa omzetnya,
-dan berapa rata-rata nilai satu pesanan? Ini angka pertama yang dilihat admin
-untuk mengetahui kondisi restoran bulan ini.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 1] OVERVIEW
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Ringkasan penjualan bulan berjalan
+-- MASALAH : Pemilik ingin tahu berapa pesanan masuk bulan ini, berapa yang sudah selesai,
+--           berapa omzetnya, dan berapa rata-rata nilai satu pesanan, tanpa menghitung manual.
 
-Query:
 SELECT
   COUNT(*)                                                    AS pesanan_masuk,
   COUNT(*) FILTER (WHERE status = 'selesai')                  AS pesanan_selesai,
@@ -51,25 +41,22 @@ SELECT
 FROM orders
 WHERE created_at >= date_trunc('month', NOW());
 
-Hasil:
- pesanan_masuk | pesanan_selesai | omzet  | rata_rata_nilai_pesanan
----------------+-----------------+--------+-------------------------
-            17 |               4 | 417000 |                  104250
-
-Insight:
-Dari 17 pesanan bulan ini baru 4 yang selesai. Sebagian besar pesanan Desember
-masih tertahan (lihat Q9 dan Q10).
+-- HASIL   :
+--  pesanan_masuk | pesanan_selesai | omzet  | rata_rata_nilai_pesanan
+-- ---------------+-----------------+--------+-------------------------
+--             17 |               4 | 417000 |                  104250
+-- INSIGHT : Dari 17 pesanan bulan ini baru 4 yang selesai; sebagian besar pesanan
+--           Desember masih tertahan (lihat QUERY 7 dan 10).
 
 
-================================================================================
-Q2. [OVERVIEW] Penjualan Bulan Ini vs Periode yang Sama Bulan Lalu
-================================================================================
-Masalah yang dijawab:
-Apakah penjualan bulan ini lebih baik daripada bulan lalu? Supaya adil, bulan
-ini (tanggal 1 sampai hari ini) dibandingkan dengan rentang tanggal yang sama di
-bulan lalu, bukan dengan satu bulan penuh.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 2] OVERVIEW
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Penjualan bulan ini vs periode yang sama bulan lalu
+-- MASALAH : Pemilik ingin tahu apakah penjualan bulan ini lebih baik daripada bulan lalu.
+--           Supaya adil, tanggal 1 sampai hari ini dibandingkan dengan rentang tanggal
+--           yang sama di bulan lalu, bukan dengan satu bulan penuh.
 
-Query:
 SELECT
   penjualan_bulan_ini,
   penjualan_periode_sama_bulan_lalu,
@@ -86,24 +73,21 @@ FROM (
   WHERE status <> 'dibatalkan'
 ) t;
 
-Hasil:
- penjualan_bulan_ini | penjualan_periode_sama_bulan_lalu | perubahan_persen
----------------------+-----------------------------------+------------------
-             1681000 |                            479000 |            250.9
-
-Insight:
-Penjualan awal Desember naik 250,9% dibanding awal November pada rentang
-tanggal yang sama.
+-- HASIL   :
+--  penjualan_bulan_ini | penjualan_periode_sama_bulan_lalu | perubahan_persen
+-- ---------------------+-----------------------------------+------------------
+--              1681000 |                            531000 |            216.6
+-- INSIGHT : Penjualan awal Desember naik 216,6% dibanding rentang tanggal yang sama
+--           di bulan November.
 
 
-================================================================================
-Q3. [OVERVIEW] Tingkat Pembatalan Pesanan
-================================================================================
-Masalah yang dijawab:
-Berapa persen pesanan yang dibatalkan bulan ini dibanding rata-rata
-keseluruhan, dan berapa nilai uang yang hilang karena pembatalan?
+-- ------------------------------------------------------------------------------------
+-- [QUERY 3] OVERVIEW
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Tingkat pembatalan pesanan
+-- MASALAH : Pemilik ingin tahu berapa persen pesanan yang dibatalkan bulan ini dibanding
+--           rata-rata keseluruhan, dan berapa nilai uang yang hilang karena pembatalan.
 
-Query:
 SELECT
   ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'dibatalkan'
                                    AND created_at >= date_trunc('month', NOW()))
@@ -115,26 +99,22 @@ SELECT
     AS nilai_pesanan_batal
 FROM orders;
 
-Hasil:
- persen_batal_bulan_ini | persen_batal_keseluruhan | nilai_pesanan_batal
-------------------------+--------------------------+---------------------
-                    5.9 |                     13.0 |              902000
-
-Insight:
-Pembatalan bulan ini (5,9%) lebih rendah daripada rata-rata keseluruhan (13%).
-Total nilai pesanan yang batal sejak Oktober Rp902.000.
+-- HASIL   :
+--  persen_batal_bulan_ini | persen_batal_keseluruhan | nilai_pesanan_batal
+-- ------------------------+--------------------------+---------------------
+--                     5.9 |                     13.0 |              902000
+-- INSIGHT : Pembatalan bulan ini (5,9%) lebih rendah daripada rata-rata keseluruhan (13%).
+--           Nilai pesanan yang batal sejak Oktober Rp902.000.
 
 
-================================================================================
-Q4. [TREND] Tren Penjualan per Bulan (Rata-rata per Hari)
-================================================================================
-Masalah yang dijawab:
-Bagaimana perkembangan penjualan dari bulan ke bulan? Desember baru berjalan
-beberapa hari, jadi total bulanannya tidak bisa dibandingkan langsung. Karena itu
-dihitung penjualan per hari (penjualan dibagi jumlah hari yang sudah tercatat),
-lalu dibandingkan dengan bulan sebelumnya memakai fungsi window LAG.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 4] TREND
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Tren penjualan per bulan (rata-rata per hari)
+-- MASALAH : Pemilik ingin tahu apakah penjualan naik atau turun dari bulan ke bulan.
+--           Desember baru berjalan beberapa hari, jadi dibandingkan penjualan per hari
+--           (penjualan dibagi jumlah hari tercatat) memakai fungsi window LAG.
 
-Query:
 SELECT
   to_char(bulan, 'YYYY-MM')                      AS bulan,
   jumlah_pesanan,
@@ -157,27 +137,23 @@ FROM (
 ) per_bulan
 ORDER BY bulan;
 
-Hasil:
- bulan   | jumlah_pesanan | penjualan | hari_tercatat | penjualan_per_hari | pertumbuhan_per_hari_persen
----------+----------------+-----------+---------------+--------------------+-----------------------------
- 2026-10 |             30 |   3347000 |            31 |             107968 |
- 2026-11 |             34 |   3343000 |            30 |             111433 |                         3.2
- 2026-12 |             16 |   1681000 |             4 |             420250 |                       277.1
-
-Insight:
-Oktober ke November stabil (naik 3,2% per hari). Awal Desember melonjak
-karena banyak pesanan masuk di hari-hari pertama bulan ini.
+-- HASIL   :
+--  bulan   | jumlah_pesanan | penjualan | hari_tercatat | penjualan_per_hari | pertumbuhan_per_hari_persen
+-- ---------+----------------+-----------+---------------+--------------------+-----------------------------
+--  2026-10 |             30 |   3347000 |            31 |             107968 |
+--  2026-11 |             34 |   3343000 |            30 |             111433 |                         3.2
+--  2026-12 |             16 |   1681000 |             4 |             420250 |                       277.1
+-- INSIGHT : Oktober ke November stabil (naik 3,2% per hari). Awal Desember melonjak karena
+--           banyak pesanan masuk di hari-hari pertama bulan ini.
 
 
-================================================================================
-Q5. [CATEGORY] Kontribusi Omzet per Kategori Menu
-================================================================================
-Masalah yang dijawab:
-Kategori menu mana yang paling banyak menghasilkan uang, dan berapa persen
-sumbangannya terhadap seluruh omzet? Dipakai untuk menentukan kategori yang
-perlu dipromosikan atau ditambah variasinya.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 5] CATEGORY
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Kontribusi omzet per kategori menu
+-- MASALAH : Pemilik ingin tahu kategori menu yang paling banyak menghasilkan uang dan
+--           persen sumbangannya, untuk menentukan kategori yang perlu dipromosikan.
 
-Query:
 SELECT
   c.nama                                                   AS kategori,
   SUM(oi.qty)                                              AS porsi_terjual,
@@ -192,28 +168,23 @@ WHERE o.status = 'selesai'
 GROUP BY c.id, c.nama
 ORDER BY omzet DESC;
 
-Hasil:
- kategori         | porsi_terjual | omzet   | kontribusi_persen
-------------------+---------------+---------+-------------------
- Hidangan Utama   |           143 | 4166000 |              62.7
- Hidangan Penutup |           129 | 1492000 |              22.4
- Minuman          |            92 |  989000 |              14.9
-
-Insight:
-Hidangan Utama menyumbang hampir dua pertiga omzet. Minuman paling kecil,
-sehingga bisa dicoba paket "hidangan utama + minuman" untuk menaikkan
-penjualannya.
+-- HASIL   :
+--  kategori         | porsi_terjual | omzet   | kontribusi_persen
+-- ------------------+---------------+---------+-------------------
+--  Hidangan Utama   |           143 | 4166000 |              62.7
+--  Hidangan Penutup |           129 | 1492000 |              22.4
+--  Minuman          |            92 |  989000 |              14.9
+-- INSIGHT : Hidangan Utama menyumbang hampir dua pertiga omzet. Minuman paling kecil,
+--           sehingga bisa dicoba paket "hidangan utama + minuman".
 
 
-================================================================================
-Q6. [PERFORMANCE] 5 Menu dengan Omzet Terbesar
-================================================================================
-Masalah yang dijawab:
-Menu apa saja yang menjadi andalan restoran berdasarkan uang yang dihasilkan
-(bukan hanya jumlah porsi)? Menu ini harus selalu tersedia stoknya dan cocok
-ditonjolkan di halaman depan.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 6] PERFORMANCE
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : 5 menu dengan omzet terbesar
+-- MASALAH : Pemilik ingin tahu menu andalan berdasarkan uang yang dihasilkan (bukan hanya
+--           jumlah porsi), supaya stoknya selalu tersedia dan bisa ditonjolkan.
 
-Query:
 SELECT
   m.nama                          AS menu,
   c.nama                          AS kategori,
@@ -228,30 +199,61 @@ GROUP BY m.id, m.nama, c.nama
 ORDER BY omzet DESC
 LIMIT 5;
 
-Hasil:
- menu                | kategori       | porsi_terjual | omzet
----------------------+----------------+---------------+--------
- Rendang Sapi        | Hidangan Utama |            14 | 490000
- Coto Makassar       | Hidangan Utama |            15 | 450000
- Sate Padang         | Hidangan Utama |            13 | 390000
- Rawon               | Hidangan Utama |            13 | 390000
- Ayam Bakar Taliwang | Hidangan Utama |            12 | 384000
-
-Insight:
-Coto Makassar terjual paling banyak porsinya (15), tetapi Rendang Sapi
-menghasilkan omzet terbesar karena harganya lebih tinggi.
+-- HASIL   :
+--  menu                | kategori       | porsi_terjual | omzet
+-- ---------------------+----------------+---------------+--------
+--  Rendang Sapi        | Hidangan Utama |            14 | 490000
+--  Coto Makassar       | Hidangan Utama |            15 | 450000
+--  Sate Padang         | Hidangan Utama |            13 | 390000
+--  Rawon               | Hidangan Utama |            13 | 390000
+--  Ayam Bakar Taliwang | Hidangan Utama |            12 | 384000
+-- INSIGHT : Coto Makassar terjual paling banyak porsinya (15), tetapi Rendang Sapi
+--           menghasilkan omzet terbesar karena harganya lebih tinggi.
 
 
-================================================================================
-Q7. [PERFORMANCE] 5 Menu Paling Kurang Laku (30 Hari Terakhir)
-================================================================================
-Masalah yang dijawab:
-Menu mana yang paling sedikit dipesan dalam 30 hari terakhir? Menu ini menjadi
-kandidat untuk dievaluasi: diberi promo, diperbaiki resepnya, atau dihapus dari
-daftar menu. LEFT JOIN dipakai supaya menu yang tidak terjual sama sekali tetap
-muncul dengan nilai 0.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 7] STATUS OPERASIONAL
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Pesanan berstatus diproses lebih dari 2 hari
+-- MASALAH : Admin ingin tahu pesanan yang terlambat diproses, lengkap dengan nomor telepon
+--           pelanggan, supaya bisa segera dihubungi dan diselesaikan atau dibatalkan.
 
-Query:
+SELECT
+  id                                          AS id_pesanan,
+  customer_name                               AS pelanggan,
+  telepon,
+  total,
+  created_at::date                            AS tanggal_pesan,
+  date_part('day', NOW() - created_at)::int   AS lama_hari
+FROM orders
+WHERE status = 'diproses'
+  AND created_at < NOW() - INTERVAL '2 days'
+ORDER BY created_at;
+
+-- HASIL   : (11 baris; ditampilkan 10 baris pertama)
+--  id_pesanan | pelanggan        | telepon      | total  | tanggal_pesan | lama_hari
+-- ------------+------------------+--------------+--------+---------------+-----------
+--          73 | Hana Pratama     | 088543077593 | 120000 | 2026-11-28    |         7
+--          74 | Indra Siregar    | 086891354132 | 168000 | 2026-11-29    |         6
+--          75 | Dimas Tarigan    | 088637875181 | 172000 | 2026-11-30    |         5
+--          80 | Ayu Saragih      | 085794065684 | 194000 | 2026-12-01    |         4
+--          78 | Hana Rahmawati   | 086626804970 | 277000 | 2026-12-01    |         4
+--          76 | Andi Saputra     | 080332271881 | 168000 | 2026-12-01    |         4
+--          81 | Gilang Sembiring | 084473882109 |  65000 | 2026-12-01    |         4
+--          79 | Rizky Pratama    | 089159867707 |  89000 | 2026-12-01    |         4
+--          77 | Teguh Rahmawati  | 082765096386 | 261000 | 2026-12-01    |         4
+--          90 | Putri Ginting    | 084529996680 |  36000 | 2026-12-01    |         3
+-- INSIGHT : Ada 11 pesanan tertahan; yang paling lama (#73) sudah 7 hari.
+
+
+-- ------------------------------------------------------------------------------------
+-- [QUERY 8] PERFORMANCE
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : 5 menu paling kurang laku dalam 30 hari terakhir
+-- MASALAH : Pemilik ingin tahu menu yang paling sedikit dipesan untuk dievaluasi (diberi
+--           promo, diperbaiki resepnya, atau dihapus). LEFT JOIN dipakai supaya menu yang
+--           tidak terjual sama sekali tetap muncul dengan nilai 0.
+
 SELECT
   m.nama                                         AS menu,
   c.nama                                         AS kategori,
@@ -267,28 +269,26 @@ GROUP BY m.id, m.nama, c.nama, m.harga
 ORDER BY porsi_30_hari ASC, m.nama
 LIMIT 5;
 
-Hasil:
- menu                    | kategori         | harga | porsi_30_hari
--------------------------+------------------+-------+---------------
- Gado-Gado               | Hidangan Utama   | 22000 |             2
- Ayam Betutu             | Hidangan Utama   | 35000 |             4
- Lapis Legit             | Hidangan Penutup | 18000 |             4
- Papeda Ikan Kuah Kuning | Hidangan Utama   | 32000 |             4
- Bir Pletok              | Minuman          | 10000 |             5
-
-Insight:
-Gado-Gado hanya terjual 2 porsi dalam 30 hari walaupun harganya murah, jadi
-masalahnya kemungkinan bukan harga. Menu ini perlu dievaluasi lebih dulu.
+-- HASIL   :
+--  menu                    | kategori         | harga | porsi_30_hari
+-- -------------------------+------------------+-------+---------------
+--  Gado-Gado               | Hidangan Utama   | 22000 |             2
+--  Ayam Betutu             | Hidangan Utama   | 35000 |             4
+--  Lapis Legit             | Hidangan Penutup | 18000 |             4
+--  Papeda Ikan Kuah Kuning | Hidangan Utama   | 32000 |             4
+--  Bir Pletok              | Minuman          | 10000 |             5
+-- INSIGHT : Gado-Gado hanya terjual 2 porsi walaupun harganya murah, jadi masalahnya
+--           kemungkinan bukan harga. Menu ini perlu dievaluasi lebih dulu.
 
 
-================================================================================
-Q8. [PERFORMANCE] 5 Pelanggan dengan Total Belanja Terbesar
-================================================================================
-Masalah yang dijawab:
-Siapa pelanggan paling bernilai bagi restoran? Mereka bisa diberi program
-loyalitas (diskon atau voucher) agar terus kembali.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 9] PERFORMANCE
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : 5 pelanggan dengan total belanja terbesar
+-- MASALAH : Pemilik ingin memberi program loyalitas (diskon atau voucher) kepada pelanggan
+--           paling bernilai. Pelanggan dikenali dari customer_name karena data dummy tidak
+--           terhubung ke akun login.
 
-Query:
 SELECT
   customer_name                 AS pelanggan,
   COUNT(*)                      AS jumlah_pesanan,
@@ -300,72 +300,26 @@ GROUP BY customer_name
 ORDER BY total_belanja DESC
 LIMIT 5;
 
-Hasil:
- pelanggan      | jumlah_pesanan | total_belanja | pesanan_terakhir
-----------------+----------------+---------------+------------------
- Hana Rahmawati |              1 |        282000 | 2026-11-08
- Bayu Pratama   |              2 |        281000 | 2026-11-25
- Ayu Sembiring  |              1 |        267000 | 2026-10-21
- Eko Hidayat    |              2 |        237000 | 2026-11-22
- Joko Wijaya    |              1 |        225000 | 2026-10-27
-
-Insight:
-Pelanggan teratas rata-rata hanya 1-2 kali memesan, tetapi nilai sekali
-pesannya besar (kemungkinan pesanan keluarga atau rombongan).
+-- HASIL   :
+--  pelanggan      | jumlah_pesanan | total_belanja | pesanan_terakhir
+-- ----------------+----------------+---------------+------------------
+--  Hana Rahmawati |              1 |        282000 | 2026-11-08
+--  Bayu Pratama   |              2 |        281000 | 2026-11-25
+--  Ayu Sembiring  |              1 |        267000 | 2026-10-21
+--  Eko Hidayat    |              2 |        237000 | 2026-11-22
+--  Joko Wijaya    |              1 |        225000 | 2026-10-27
+-- INSIGHT : Pelanggan teratas hanya 1-2 kali memesan, tetapi nilai sekali pesannya besar
+--           (kemungkinan pesanan keluarga atau rombongan).
 
 
-================================================================================
-Q9. [STATUS OPERASIONAL] Pesanan Berstatus 'diproses' Lebih dari 2 Hari
-================================================================================
-Masalah yang dijawab:
-Pesanan mana yang sudah lebih dari 2 hari berstatus 'diproses' dan belum juga
-selesai? Admin perlu segera menghubungi pelanggan (kolom telepon) dan
-menyelesaikan atau membatalkan pesanan tersebut.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 10] STATUS OPERASIONAL
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Antrean pesanan yang belum selesai
+-- MASALAH : Admin ingin tahu beban kerja saat ini: berapa pesanan masih menunggu dan
+--           diproses, berapa nilai uang yang tertahan, kapan pesanan tertuanya, dan berapa
+--           yang sudah lewat 24 jam. QUERY 7 memberi rinciannya per pesanan.
 
-Query:
-SELECT
-  id                                          AS id_pesanan,
-  customer_name                               AS pelanggan,
-  telepon,
-  total,
-  created_at::date                            AS tanggal_pesan,
-  date_part('day', NOW() - created_at)::int   AS lama_hari
-FROM orders
-WHERE status = 'diproses'
-  AND created_at < NOW() - INTERVAL '2 days'
-ORDER BY created_at;
-
-Hasil:
- id_pesanan | pelanggan        | telepon      | total  | tanggal_pesan | lama_hari
-------------+------------------+--------------+--------+---------------+-----------
-         73 | Hana Pratama     | 088543077593 | 120000 | 2026-11-28    |         7
-         74 | Indra Siregar    | 086891354132 | 168000 | 2026-11-29    |         5
-         75 | Dimas Tarigan    | 088637875181 | 172000 | 2026-11-30    |         4
-         80 | Ayu Saragih      | 085794065684 | 194000 | 2026-12-01    |         4
-         78 | Hana Rahmawati   | 086626804970 | 277000 | 2026-12-01    |         4
-         76 | Andi Saputra     | 080332271881 | 168000 | 2026-12-01    |         4
-         81 | Gilang Sembiring | 084473882109 |  65000 | 2026-12-01    |         4
-         79 | Rizky Pratama    | 089159867707 |  89000 | 2026-12-01    |         4
-         77 | Teguh Rahmawati  | 082765096386 | 261000 | 2026-12-01    |         3
-         90 | Putri Ginting    | 084529996680 |  36000 | 2026-12-01    |         3
-         85 | Eko Sitompul     | 086760567316 | 102000 | 2026-12-01    |         3
-(11 baris)
-
-Insight:
-Ada 11 pesanan tertahan; yang paling lama (#73) sudah 7 hari. Semuanya perlu
-segera ditindaklanjuti.
-
-
-================================================================================
-Q10. [STATUS OPERASIONAL] Antrean Pesanan yang Belum Selesai
-================================================================================
-Masalah yang dijawab:
-Berapa banyak pesanan yang masih terbuka (menunggu dan diproses), berapa nilai
-uang yang tertahan, kapan pesanan tertuanya, dan berapa yang sudah lewat 24 jam?
-Q9 menampilkan rinciannya per pesanan, sedangkan query ini memberi gambaran
-besar beban kerja dapur dan kasir.
-
-Query:
 SELECT
   status,
   COUNT(*)                                                      AS jumlah,
@@ -377,27 +331,30 @@ WHERE status IN ('menunggu', 'diproses')
 GROUP BY status
 ORDER BY status;
 
-Hasil:
- status   | jumlah | nilai_tertahan | pesanan_tertua | lewat_24_jam
-----------+--------+----------------+----------------+--------------
- diproses |     11 |        1652000 | 2026-11-28     |           11
- menunggu |      4 |          72000 | 2026-12-01     |            4
-
-Insight:
-Ada Rp1.724.000 dari 15 pesanan yang belum bisa dihitung sebagai omzet, dan
-semuanya sudah lewat 24 jam.
+-- HASIL   :
+--  status   | jumlah | nilai_tertahan | pesanan_tertua | lewat_24_jam
+-- ----------+--------+----------------+----------------+--------------
+--  diproses |     11 |        1652000 | 2026-11-28     |           11
+--  menunggu |      4 |          72000 | 2026-12-01     |            4
+-- INSIGHT : Rp1.724.000 dari 15 pesanan belum bisa dihitung sebagai omzet, dan semuanya
+--           sudah lewat 24 jam.
 
 
-================================================================================
-Q11. [BEBAS - PELANGGAN] Pelanggan Berulang vs Sekali Beli
-================================================================================
-Masalah yang dijawab:
-Berapa banyak pelanggan yang kembali memesan lebih dari sekali, dan berapa
-persen penjualan yang berasal dari mereka? Angka ini menunjukkan tingkat
-loyalitas pelanggan. Query memakai CTE (WITH) untuk menghitung jumlah pesanan
-per pelanggan lebih dulu, lalu mengelompokkannya.
+-- ------------------------------------------------------------------------------------
+-- QUERY TAMBAHAN (opsional)
+-- Salin satu blok di atas, beri nomor 11, 12, dan seterusnya, lalu tulis komponennya.
+-- Contoh judul blok: [QUERY 11] OVERVIEW
+-- ------------------------------------------------------------------------------------
 
-Query:
+
+-- ------------------------------------------------------------------------------------
+-- [QUERY 11] CATEGORY
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Pelanggan berulang vs sekali beli
+-- MASALAH : Pemilik ingin tahu tingkat loyalitas: berapa pelanggan yang memesan lebih dari
+--           sekali dan berapa persen penjualan dari mereka. CTE (WITH) menghitung jumlah
+--           pesanan per pelanggan lebih dulu, lalu dikelompokkan.
+
 WITH per_pelanggan AS (
   SELECT customer_name, COUNT(*) AS jumlah_pesanan, SUM(total) AS belanja
   FROM orders
@@ -414,27 +371,23 @@ FROM per_pelanggan
 GROUP BY 1
 ORDER BY 1;
 
-Hasil:
- jenis              | jumlah_pelanggan | jumlah_pesanan | total_belanja | kontribusi_persen
---------------------+------------------+----------------+---------------+-------------------
- Pelanggan berulang |                6 |             12 |       1454000 |              17.4
- Sekali beli        |               68 |             68 |       6917000 |              82.6
-
-Insight:
-Hanya 6 dari 74 pelanggan (8%) yang kembali memesan, dengan sumbangan 17,4%
-penjualan. Program loyalitas (lihat Q8) berpotensi menaikkan angka ini.
+-- HASIL   :
+--  jenis              | jumlah_pelanggan | jumlah_pesanan | total_belanja | kontribusi_persen
+-- --------------------+------------------+----------------+---------------+-------------------
+--  Pelanggan berulang |                6 |             12 |       1454000 |              17.4
+--  Sekali beli        |               68 |             68 |       6917000 |              82.6
+-- INSIGHT : Hanya 6 dari 74 pelanggan (8%) yang kembali memesan, dengan sumbangan 17,4%
+--           penjualan. Program loyalitas (lihat QUERY 9) berpotensi menaikkan angka ini.
 
 
-================================================================================
-Q12. [BEBAS - PEMBAYARAN] Penjualan dan Pembatalan per Metode Pembayaran
-================================================================================
-Masalah yang dijawab:
-Metode pembayaran mana yang paling banyak dipakai dan menyumbang penjualan
-terbesar, dan metode mana yang paling sering berujung pembatalan? Dipakai untuk
-memutuskan metode yang perlu dipermudah (promo, verifikasi lebih cepat) atau
-diwaspadai.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 12] CATEGORY
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Penjualan dan pembatalan per metode pembayaran
+-- MASALAH : Pemilik ingin tahu metode pembayaran yang paling banyak menyumbang penjualan
+--           dan metode yang paling sering berujung pembatalan, untuk memutuskan metode
+--           yang perlu dipermudah atau diwaspadai.
 
-Query:
 SELECT
   metode_pembayaran,
   COUNT(*)                                                       AS jumlah_pesanan,
@@ -449,30 +402,26 @@ FROM orders
 GROUP BY metode_pembayaran
 ORDER BY penjualan DESC;
 
-Hasil:
- metode_pembayaran | jumlah_pesanan | dibatalkan | persen_batal | penjualan | kontribusi_persen
--------------------+----------------+------------+--------------+-----------+-------------------
- COD               |             34 |          2 |          5.9 |   3386000 |              40.4
- E-Wallet          |             34 |          6 |         17.6 |   2832000 |              33.8
- Transfer Bank     |             24 |          4 |         16.7 |   2153000 |              25.7
-
-Insight:
-COD menyumbang penjualan terbesar (40,4%) dengan pembatalan terendah (5,9%).
-Pembayaran non-tunai (E-Wallet dan Transfer Bank) batal sekitar 3 kali lebih
-sering, kemungkinan karena pelanggan tidak menyelesaikan pembayaran. Perlu
-dicek apakah proses konfirmasi pembayarannya terlalu lama.
+-- HASIL   :
+--  metode_pembayaran | jumlah_pesanan | dibatalkan | persen_batal | penjualan | kontribusi_persen
+-- -------------------+----------------+------------+--------------+-----------+-------------------
+--  COD               |             34 |          2 |          5.9 |   3386000 |              40.4
+--  E-Wallet          |             34 |          6 |         17.6 |   2832000 |              33.8
+--  Transfer Bank     |             24 |          4 |         16.7 |   2153000 |              25.7
+-- INSIGHT : COD menyumbang penjualan terbesar (40,4%) dengan pembatalan terendah (5,9%).
+--           E-Wallet dan Transfer Bank batal sekitar 3 kali lebih sering; perlu dicek
+--           apakah konfirmasi pembayarannya terlalu lama.
 
 
-================================================================================
-Q13. [BEBAS - OPERASIONAL] Sesi Waktu Tersibuk
-================================================================================
-Masalah yang dijawab:
-Pada sesi waktu apa pesanan paling banyak masuk? Dipakai untuk mengatur jumlah
-karyawan dapur dan kasir per sesi. Jam dihitung dalam zona waktu WIB
-(AT TIME ZONE 'Asia/Jakarta') karena database menyimpan waktu dalam UTC, lalu
-dikelompokkan dengan CASE. Pesanan yang dibatalkan tidak dihitung.
+-- ------------------------------------------------------------------------------------
+-- [QUERY 13] TREND
+-- ------------------------------------------------------------------------------------
+-- JUDUL   : Pola pesanan per sesi waktu
+-- MASALAH : Pemilik ingin tahu pada sesi apa pesanan paling banyak masuk untuk mengatur
+--           jumlah karyawan dapur dan kasir. Jam dihitung dalam WIB (AT TIME ZONE
+--           'Asia/Jakarta') karena database menyimpan waktu dalam UTC, lalu dikelompokkan
+--           dengan CASE. Pesanan yang dibatalkan tidak dihitung.
 
-Query:
 SELECT
   sesi,
   COUNT(*)                                             AS jumlah_pesanan,
@@ -497,17 +446,17 @@ FROM (
 GROUP BY sesi
 ORDER BY sesi;
 
-Hasil:
- sesi                               | jumlah_pesanan | persen_pesanan | penjualan | rata_rata_nilai_pesanan
-------------------------------------+----------------+----------------+-----------+-------------------------
- 1. Siang (10.00-13.59)             |             32 |           40.0 |   4023000 |                  125719
- 2. Sore (14.00-17.59)              |             24 |           30.0 |   2282000 |                   95083
- 3. Malam (18.00-21.59)             |             17 |           21.3 |   1706000 |                  100353
- 4. Di luar jam utama (22.00-09.59) |              7 |            8.8 |    360000 |                   51429
+-- HASIL   :
+--  sesi                               | jumlah_pesanan | persen_pesanan | penjualan | rata_rata_nilai_pesanan
+-- ------------------------------------+----------------+----------------+-----------+-------------------------
+--  1. Siang (10.00-13.59)             |             32 |           40.0 |   4023000 |                  125719
+--  2. Sore (14.00-17.59)              |             24 |           30.0 |   2282000 |                   95083
+--  3. Malam (18.00-21.59)             |             17 |           21.3 |   1706000 |                  100353
+--  4. Di luar jam utama (22.00-09.59) |              7 |            8.8 |    360000 |                   51429
+-- INSIGHT : Sesi siang paling ramai (40% pesanan) dan nilai pesanannya paling besar, jadi
+--           dapur perlu paling banyak karyawan pada pukul 10.00-14.00.
 
-Insight:
-Sesi siang paling ramai (40% pesanan) dan nilai pesanannya paling besar, jadi
-dapur perlu paling banyak karyawan pada pukul 10.00-14.00. Pesanan di luar jam
-utama sedikit dan nilainya kecil.
 
-================================================================================
+-- ====================================================================================
+-- AKHIR FILE
+-- ====================================================================================
