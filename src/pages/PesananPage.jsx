@@ -3,6 +3,15 @@ import { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
 import { supabase } from "../lib/supabaseClient";
 
+// Pesan error Supabase tidak ditampilkan mentah
+function terjemahkan(error) {
+  // P0001 = RAISE EXCEPTION dari fungsi create_order; pesannya kita tulis sendiri (bahasa Indonesia)
+  if (error.code === "P0001") return error.message;
+  if (error.code === "23514") return "Data pesanan tidak valid. Periksa nama dan nomor telepon.";
+  if (error.code === "42501") return "Sesi Anda berakhir. Silakan masuk ulang.";
+  return "Terjadi kesalahan saat membuat pesanan. Coba lagi.";
+}
+
 export default function PesananPage() {
   const {
     cart,
@@ -137,9 +146,7 @@ export default function PesananPage() {
       setPesanan(hasil);
     } catch (err) {
       console.error("Gagal mengambil riwayat:", err);
-      setErrorRiwayat(
-        err.message || "Gagal mengambil riwayat pesanan."
-      );
+      setErrorRiwayat("Gagal mengambil riwayat pesanan. Coba muat ulang.");
     } finally {
       setLoadingRiwayat(false);
     }
@@ -208,9 +215,7 @@ export default function PesananPage() {
       await ambilRiwayat();
     } catch (err) {
       console.error("Checkout error:", err);
-      setError(
-        err.message || "Terjadi kesalahan saat membuat pesanan."
-      );
+      setError(terjemahkan(err));
     } finally {
       setLoading(false);
     }

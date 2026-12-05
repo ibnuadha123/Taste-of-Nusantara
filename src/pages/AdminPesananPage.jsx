@@ -94,7 +94,7 @@ export default function AdminPesananPage() {
       setPesanan(hasil);
     } catch (err) {
       console.error("Gagal mengambil pesanan:", err);
-      setError(err.message || "Gagal mengambil data pesanan.");
+      setError("Gagal mengambil data pesanan. Coba muat ulang.");
     } finally {
       setLoading(false);
     }
@@ -106,18 +106,25 @@ export default function AdminPesananPage() {
       setError("");
       setPesan("");
 
-      const { error: updateError } = await supabase
+      const { data, error: updateError } = await supabase
         .from("orders")
         .update({ status: statusBaru })
-        .eq("id", id);
+        .eq("id", id)
+        .select();
 
       if (updateError) throw updateError;
+
+      // RLS yang menolak tidak memberi error, hanya 0 baris
+      if (!data || data.length === 0) {
+        setError("Status tidak tersimpan. Pastikan akun Anda admin.");
+        return;
+      }
 
       setPesan(`Status pesanan #${id} berhasil diubah.`);
       await ambilPesanan();
     } catch (err) {
       console.error("Gagal mengubah status:", err);
-      setError(err.message || "Gagal mengubah status pesanan.");
+      setError("Gagal mengubah status pesanan. Coba lagi.");
     }
   }
 
@@ -133,18 +140,24 @@ export default function AdminPesananPage() {
       setError("");
       setPesan("");
 
-      const { error: deleteError } = await supabase
+      const { data, error: deleteError } = await supabase
         .from("orders")
         .delete()
-        .eq("id", id);
+        .eq("id", id)
+        .select();
 
       if (deleteError) throw deleteError;
+
+      if (!data || data.length === 0) {
+        setError("Pesanan tidak terhapus. Pastikan akun Anda admin.");
+        return;
+      }
 
       setPesan(`Pesanan #${id} berhasil dihapus.`);
       await ambilPesanan();
     } catch (err) {
       console.error("Gagal menghapus pesanan:", err);
-      setError(err.message || "Gagal menghapus pesanan.");
+      setError("Gagal menghapus pesanan. Coba lagi.");
     }
   }
 
