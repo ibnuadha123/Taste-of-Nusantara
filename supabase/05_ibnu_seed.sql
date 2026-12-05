@@ -88,8 +88,8 @@ declare
   nama_belakang text[] := array['Siregar','Nasution','Harahap','Lubis','Simanjuntak','Sitompul','Pane','Ginting',
                                 'Tarigan','Sembiring','Saragih','Purba','Wijaya','Santoso','Pratama','Hidayat',
                                 'Kusuma','Saputra','Rahmawati','Hutapea'];
-  -- TODO: samakan dengan pilihan metode pembayaran di form checkout (bagian Ezer)
-  metode        text[] := array['tunai','transfer','qris'];
+  -- Sama dengan pilihan METODE di form checkout (src/pages/PesananPage.jsx)
+  metode        text[] := array['Transfer Bank','E-Wallet','COD'];
   awal_des      constant timestamptz := timestamptz '2026-12-01 10:00+07';
   v_order_id    bigint;
   v_tanggal     timestamptz;
