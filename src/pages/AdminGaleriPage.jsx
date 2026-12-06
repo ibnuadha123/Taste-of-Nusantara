@@ -168,7 +168,7 @@ function AdminGaleriPage() {
   // menu_id unik di tabel gallery, jadi hanya tawarkan menu yang belum ada di galeri
   const menuTersedia = menus.filter((m) => !galeri.some((g) => g.menu_id === m.id));
 
-  const input = "w-full rounded-lg border border-gray-300 px-3 py-2";
+  const input = "w-full rounded-lg border px-3 py-2 isian";
   const salah = "mt-1 text-sm text-red-600";
   const tombolKecil = "rounded-lg border px-3 py-1 text-sm font-medium disabled:opacity-60";
 
@@ -191,7 +191,7 @@ function AdminGaleriPage() {
             <h2 className="font-judul text-xl font-bold">Tambah Item</h2>
             <div>
               <label htmlFor="galeri-menu" className="mb-1 block text-sm font-medium">Menu</label>
-              <select id="galeri-menu" name="menu_id" value={form.menu_id} onChange={ubah} className={`${input} bg-white`}>
+              <select id="galeri-menu" name="menu_id" value={form.menu_id} onChange={ubah} className={input}>
                 <option value="">-- Pilih menu --</option>
                 {menuTersedia.map((m) => (
                   <option key={m.id} value={m.id}>{m.nama}</option>
@@ -206,12 +206,12 @@ function AdminGaleriPage() {
               <label htmlFor="galeri-caption" className="mb-1 block text-sm font-medium">
                 Caption (opsional, {form.caption.trim().length}/{CAPTION_MAKS})
               </label>
-              <input id="galeri-caption" name="caption" value={form.caption} onChange={ubah} placeholder="Kosongkan untuk memakai nama menu" className={`${input} bg-white`} />
+              <input id="galeri-caption" name="caption" value={form.caption} onChange={ubah} placeholder="Kosongkan untuk memakai nama menu" className={input} />
               {errors.caption && <p className={salah}>{errors.caption}</p>}
             </div>
             <div>
               <label htmlFor="galeri-urutan" className="mb-1 block text-sm font-medium">Urutan</label>
-              <input id="galeri-urutan" name="urutan" type="number" min="0" max={URUTAN_MAKS} value={form.urutan} onChange={ubah} className={`${input} bg-white`} />
+              <input id="galeri-urutan" name="urutan" type="number" min="0" max={URUTAN_MAKS} value={form.urutan} onChange={ubah} className={input} />
               {errors.urutan && <p className={salah}>{errors.urutan}</p>}
             </div>
 

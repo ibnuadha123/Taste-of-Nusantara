@@ -185,7 +185,7 @@ export default function AdminPesananPage() {
     pesanan.filter((item) => item.status === status).length;
 
   // Kelas yang sama dengan halaman Kelola Reservasi
-  const input = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2";
+  const input = "w-full rounded-lg border px-3 py-2 isian";
   const tombolKecil = "rounded-lg border px-3 py-1 text-sm font-medium disabled:opacity-60";
 
   const ringkasan = [
@@ -219,7 +219,7 @@ export default function AdminPesananPage() {
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             aria-label="Filter status"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border px-3 py-2 text-sm isian"
           >
             <option value="semua">Semua status</option>
             <option value="menunggu">Menunggu</option>

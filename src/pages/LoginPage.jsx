@@ -83,7 +83,7 @@ function LoginPage() {
     }
   }
 
-  const input = "w-full rounded-lg border border-gray-300 px-3 py-2";
+  const input = "w-full rounded-lg border px-3 py-2 isian";
   const label = "mb-1 block text-sm font-medium";
   const salah = "mt-1 text-sm text-red-600";
 

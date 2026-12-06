@@ -377,7 +377,7 @@ function MenuPage() {
                 value={form.nama}
                 onChange={ubahForm}
                 maxLength={100}
-                className="w-full rounded-lg border p-3"
+                className="w-full rounded-lg border p-3 isian"
                 placeholder="Masukkan nama menu"
               />
               {errors.nama && (
@@ -400,7 +400,7 @@ function MenuPage() {
                 min="1"
                 max={HARGA_MAKS}
                 step="1"
-                className="w-full rounded-lg border p-3"
+                className="w-full rounded-lg border p-3 isian"
                 placeholder="Masukkan harga"
               />
               {errors.harga && (
@@ -419,7 +419,7 @@ function MenuPage() {
                 name="category_id"
                 value={form.category_id}
                 onChange={ubahForm}
-                className="w-full rounded-lg border p-3"
+                className="w-full rounded-lg border p-3 isian"
               >
                 <option value="">Pilih kategori</option>
                 {kategoriData.map((kategori) => (
@@ -445,7 +445,7 @@ function MenuPage() {
                 name="gambar"
                 value={form.gambar}
                 onChange={ubahForm}
-                className="w-full rounded-lg border p-3"
+                className="w-full rounded-lg border p-3 isian"
                 placeholder="https://contoh.com/gambar.jpg"
               />
               {errors.gambar && (
@@ -465,7 +465,7 @@ function MenuPage() {
                 value={form.deskripsi}
                 onChange={ubahForm}
                 rows={3}
-                className="w-full rounded-lg border p-3"
+                className="w-full rounded-lg border p-3 isian"
                 placeholder="Masukkan deskripsi"
               />
               {errors.deskripsi && (

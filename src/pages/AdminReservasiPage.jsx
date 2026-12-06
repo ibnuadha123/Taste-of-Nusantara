@@ -177,7 +177,7 @@ function AdminReservasiPage() {
 
   const tampil = filter === "semua" ? daftar : daftar.filter((r) => r.status === filter);
 
-  const input = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2";
+  const input = "w-full rounded-lg border px-3 py-2 isian";
   const salah = "mt-1 text-sm text-red-600";
   const tombolKecil = "rounded-lg border px-3 py-1 text-sm font-medium disabled:opacity-60";
 
@@ -198,7 +198,7 @@ function AdminReservasiPage() {
         <>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-judul text-xl font-bold">Daftar Reservasi ({tampil.length})</h2>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter status" className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+            <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter status" className="rounded-lg border px-3 py-2 text-sm isian">
               <option value="semua">Semua status</option>
               {STATUS.map((s) => (
                 <option key={s} value={s}>{STATUS_LABEL[s].teks}</option>
