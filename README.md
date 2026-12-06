@@ -9,7 +9,7 @@ Versi UTS (HTML, CSS, JavaScript, Vite, data statis) dimigrasi ke **React + Supa
 2. Fitur checkout pesanan.
 3. Validasi pada form.
 
-**Website:** _(belum dihosting; tautan ditambahkan setelah deploy)_
+**Website:** https://taste-of-nusantara-ten.vercel.app
 
 ## Teknologi
 
@@ -76,6 +76,9 @@ Prasyarat: [Node.js](https://nodejs.org) 20.19 atau lebih baru, dan akses ke pro
 | `npm run lint` | memeriksa kode dengan ESLint |
 
 Saat deploy ke Vercel, isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` di Project Settings > Environment Variables.
+Di Supabase (Authentication > URL Configuration), isi Site URL dengan `https://taste-of-nusantara-ten.vercel.app`
+dan tambahkan `https://taste-of-nusantara-ten.vercel.app/**` ke Redirect URLs agar tautan konfirmasi email
+mengarah ke website, bukan ke localhost.
 
 ## Struktur Proyek
 
