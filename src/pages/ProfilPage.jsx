@@ -32,7 +32,7 @@ function ProfilPage() {
     setPesan("Profil berhasil diperbarui.");
   }
 
-  const input = "w-full rounded-lg border border-gray-300 px-3 py-2";
+  const input = "w-full rounded-lg border px-3 py-2 isian";
 
   return (
     <section className="mx-auto max-w-md px-4 py-16 sm:px-6">
@@ -42,11 +42,11 @@ function ProfilPage() {
       <form onSubmit={simpan} noValidate className="mt-8 space-y-4">
         <div>
           <label htmlFor="profil-email" className="mb-1 block text-sm font-medium">Email</label>
-          <input id="profil-email" value={user?.email ?? ""} disabled className={`${input} bg-gray-100`} />
+          <input id="profil-email" value={user?.email ?? ""} disabled className={input} />
         </div>
         <div>
           <label htmlFor="profil-peran" className="mb-1 block text-sm font-medium">Peran</label>
-          <input id="profil-peran" value={profile?.role ?? ""} disabled className={`${input} bg-gray-100`} />
+          <input id="profil-peran" value={profile?.role ?? ""} disabled className={input} />
         </div>
         <div>
           <label htmlFor="profil-nama" className="mb-1 block text-sm font-medium">Nama</label>

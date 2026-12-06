@@ -29,6 +29,49 @@ section {
   scroll-margin-top: 5rem;
 }
 
+/* Kelas "isian": warna kolom isian, dropdown (select), dan pilihannya di semua halaman.
+   Pakai bersama kelas ukuran/bentuk Tailwind, mis. "w-full rounded-lg border px-3 py-2 isian". */
+@layer components {
+  .isian {
+    border-color: color-mix(in srgb, var(--color-nusa-emas) 55%, transparent);
+    background-color: #fff;
+    color: var(--color-nusa-cokelat);
+    accent-color: var(--color-nusa-merah);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .isian::placeholder {
+    color: color-mix(in srgb, var(--color-nusa-cokelat) 45%, transparent);
+    opacity: 1;
+  }
+
+  .isian:hover:not(:disabled) {
+    border-color: var(--color-nusa-emas);
+  }
+
+  .isian:focus {
+    outline: none;
+    border-color: var(--color-nusa-emas);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-nusa-emas) 35%, transparent);
+  }
+
+  .isian:disabled {
+    background-color: var(--color-nusa-krem);
+    color: color-mix(in srgb, var(--color-nusa-cokelat) 70%, transparent);
+    cursor: not-allowed;
+  }
+
+  .isian option {
+    background-color: #fff;
+    color: var(--color-nusa-cokelat);
+  }
+
+  .isian option:checked {
+    background-color: var(--color-nusa-emas);
+    color: var(--color-nusa-cokelat);
+  }
+}
+
 .garis-judul {
   width: 5rem;
   height: 4px;
